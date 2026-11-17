@@ -22,8 +22,22 @@ jobs:
         run: |
           npm run build
           ! grep -rE "AIza[0-9A-Za-z_-]{35}|sk-[A-Za-z0-9]{20,}|eyJhbGciOi[A-Za-z0-9._-]{40,}" .next/static || (echo "Possible secret in client bundle" && exit 1)
+
+  # The browser tests are about 800 tests on two screen sizes: too long for one job, so each size runs in its own job in parallel.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npx playwright test --project=${{ matrix.project }}
       - uses: actions/upload-artifact@v4
         if: failure()
-        with: { name: playwright-traces, path: test-results }
+        with: { name: playwright-traces-${{ matrix.project }}, path: test-results }
