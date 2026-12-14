@@ -58,7 +58,7 @@ function SectionRow({ id, index, count, config, set, move, empty }: { id: Sectio
           else delete next[id];
           set("sectionTitles", next);
         }}
-        className="min-w-0 flex-1 rounded-md border border-line bg-bg/50 px-2 py-1 text-sm placeholder:text-ink-2/60"
+        className="min-w-32 flex-1 rounded-md border border-line bg-bg/50 px-2 py-1 text-sm placeholder:text-ink-2/60"
       />
       <label className="flex items-center gap-1 text-xs text-ink-2">
         <input

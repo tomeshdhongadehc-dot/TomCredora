@@ -15,6 +15,7 @@ test.describe("About you", () => {
   test("your title comes first, then the name", async ({ page }) => {
     await fresh(page);
     const about = page.locator("section", { has: page.getByRole("heading", { name: "About you" }) });
+    await expect(about.locator("label").first()).toBeVisible();
     const labels = await about.locator("label").allInnerTexts();
     expect(labels[0]).toMatch(/Your title/);
     expect(labels[1]).toMatch(/Full name/);
