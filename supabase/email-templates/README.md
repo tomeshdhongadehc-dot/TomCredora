@@ -22,8 +22,8 @@ Keep the `{{ .ConfirmationURL }}`, `{{ .Email }}` and `{{ .SiteURL }}` placehold
 
 The sign-in and sign-up pages will not send anything until the person ticks "I am 18 or older, and I agree to the Terms...".
 When the account is first created, Supabase keeps two values on the user (`user_metadata`): `adult_confirmed_at` (an ISO time) and
-`terms_version` (for example `2026-12`). No date of birth is asked for or kept. Continuing with Google records the tick in the browser only,
-because Google sign-in cannot carry it to the account. To make people accept again after changing the Terms, change `TERMS_VERSION` in `src/lib/auth/consent.ts`.
+`terms_version` (for example `2026-12`). No date of birth is asked for or kept. Continuing with Google needs the same tick, but nothing is stored on the account,
+because Google sign-in cannot carry it there. To make people accept again after changing the Terms, change `TERMS_VERSION` in `src/lib/auth/consent.ts`.
 
 ## Good to know
 

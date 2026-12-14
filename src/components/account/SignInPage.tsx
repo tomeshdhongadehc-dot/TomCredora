@@ -425,7 +425,7 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
           )}
 
           <p className="mt-6 text-xs leading-relaxed text-ink-2">
-            TomCredora is for people aged {MIN_AGE} or older. We keep only the time you confirmed this, not your date of birth.
+            TomCredora is for people aged {MIN_AGE} or older. We do not ask for or keep your date of birth.
           </p>
         </div>
       </main>

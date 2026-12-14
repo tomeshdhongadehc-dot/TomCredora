@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           <strong>In your account (only if you sign in).</strong> We keep your email address (to sign you in) and one document containing your details, your resumes and a list of resumes you deleted (so that a deletion on one device
-          is not undone by another). When you create an account we also keep the time you confirmed that you are 18 or older and the version of the Terms you agreed to (not your date of birth). It is stored with our database provider, Supabase, and is readable only by your own account.
+          is not undone by another). When you create an account with an emailed link we also keep the time you confirmed that you are 18 or older and the version of the Terms you agreed to (not your date of birth). If you continue with Google you confirm the same thing, but it is not stored with the account. It is stored with our database provider, Supabase, and is readable only by your own account.
         </p>
         <p>
           <strong>Sign-in.</strong> Sign-in uses an emailed link or Google. We never see or store a password. Your sign-in session is kept in your browser.
