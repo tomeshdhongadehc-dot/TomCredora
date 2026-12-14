@@ -29,7 +29,7 @@ export function SaveBar({ saved, hasContent, saveNow }: { saved: boolean; hasCon
   else text = "Saved in this browser on this device.";
 
   return (
-    <div className="sticky bottom-0 z-20 -mx-4 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
+    <div className="save-bar sticky bottom-0 z-20 -mx-4 border-t border-line bg-surface/95 px-4 py-2.5 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <p role="status" aria-live="polite" data-testid="save-status" className={`min-w-0 flex-1 text-sm ${tone}`}>
           <span aria-hidden className="mr-1.5">{saved && hasContent ? "✓" : ""}</span>
