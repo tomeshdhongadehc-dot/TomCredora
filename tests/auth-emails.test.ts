@@ -41,7 +41,15 @@ describe.each(KINDS)("the %s email", (kind) => {
     expect(html).toContain('<html lang="en"');
     expect(html).toMatch(/<title>[^<]+<\/title>/);
     expect(html).toMatch(/display:none;max-height:0/);
-    for (const bad of ["<script", "<img", "<link", "@import", "url(", "<iframe", "javascript:"]) expect(html).not.toContain(bad);
+    for (const bad of ["<script", "<link", "@import", "url(", "<iframe", "javascript:"]) expect(html).not.toContain(bad);
+    // the one picture is the logo, from the site itself, with its size set and nothing around it that scripts could use
+    const imgs = html.match(/<img[^>]*>/g) ?? [];
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0]).toContain('src="{{ .SiteURL }}/email-logo.png"');
+    expect(imgs[0]).toMatch(/width="40"/);
+    expect(imgs[0]).toMatch(/height="40"/);
+    expect(imgs[0]).toMatch(/alt=""/); // decorative: the name is written next to it, so nothing is lost when images are blocked
+    expect(html).toContain(">TomCredora</td>");
     expect(html).not.toMatch(/\bhttp:\/\//);
     expect(html).toContain("prefers-color-scheme: dark");
   });

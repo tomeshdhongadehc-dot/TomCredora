@@ -118,8 +118,8 @@ export function renderAuthEmail(kind: AuthEmailKind): AuthEmail {
       <td style="padding:0 4px 16px 4px;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
           <tr>
-            <td width="36" height="36" align="center" valign="middle" class="bg-btn" style="width:36px;height:36px;background-color:${C.accent};border-radius:9px;font-family:${SERIF};font-size:20px;line-height:36px;color:${C.accentInk};font-weight:bold;"><span class="t-btn" style="color:${C.accentInk};">T</span></td>
-            <td style="padding-left:10px;font-family:${SERIF};font-size:22px;line-height:36px;color:${C.accent};" class="t-accent">TomCredora</td>
+            <td width="40" height="40" valign="middle" style="width:40px;height:40px;"><img src="${SITE_VAR}/email-logo.png" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border:0;border-radius:10px;"></td>
+            <td style="padding-left:10px;font-family:${SERIF};font-size:22px;line-height:40px;color:${C.accent};" class="t-accent">TomCredora</td>
           </tr>
         </table>
       </td>
