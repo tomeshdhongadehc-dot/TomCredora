@@ -134,8 +134,8 @@ export function ResumesDialog({ open, onClose, api }: { open: boolean; onClose: 
             New from example
           </Button>
           {open && api.profileAvailable() && (
-            <Button type="button" variant="ghost" disabled={full} onClick={() => { if (api.create(newName || "From my profile", "profile")) { setNewName(""); onClose(); } }}>
-              New from my profile
+            <Button type="button" variant="ghost" disabled={full} onClick={() => { if (api.create(newName || "From my details", "profile")) { setNewName(""); onClose(); } }}>
+              New from my details
             </Button>
           )}
         </form>

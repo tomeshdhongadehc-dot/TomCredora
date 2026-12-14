@@ -10,7 +10,7 @@ export default function PrivacyPage() {
       <section>
         <h2>The short version</h2>
         <ul>
-          <li>Without an account, your profile and resumes are saved only in your own browser. Nothing is stored on our servers, apart from the short-lived technical copy described below when you use the AI.</li>
+          <li>Without an account, your details and resumes are saved only in your own browser. Nothing is stored on our servers, apart from the short-lived technical copy described below when you use the AI.</li>
           <li>If you sign in, a copy is stored in your account so it follows you to other devices. You can delete it at any time.</li>
           <li>When you ask for an AI-tailored resume, your work history, skills and the job text are sent to us and to an AI service. Your name, email, phone, location and links never leave your browser while this happens.</li>
           <li>We do not sell your data and we do not show ads. We do not use analytics or advertising cookies.</li>
@@ -20,11 +20,11 @@ export default function PrivacyPage() {
       <section>
         <h2>What is stored, and where</h2>
         <p>
-          <strong>In your browser.</strong> Your profile, your resumes, your saved templates and your settings are saved in your browser&apos;s own storage on your device. Clearing your browser&apos;s data removes them. If you
+          <strong>In your browser.</strong> Your details, your resumes, your saved templates and your settings are saved in your browser&apos;s own storage on your device. Clearing your browser&apos;s data removes them. If you
           paste your own AI key, it is kept only for the current browser tab and is gone when you close the tab.
         </p>
         <p>
-          <strong>In your account (only if you sign in).</strong> We keep your email address (to sign you in) and one document containing your profile, your resumes and a list of resumes you deleted (so that a deletion on one device
+          <strong>In your account (only if you sign in).</strong> We keep your email address (to sign you in) and one document containing your details, your resumes and a list of resumes you deleted (so that a deletion on one device
           is not undone by another). It is stored with our database provider, Supabase, and is readable only by your own account.
         </p>
         <p>

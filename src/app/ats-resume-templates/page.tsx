@@ -2,10 +2,9 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { ResumePaper } from "@/components/ResumePaper";
 import { SiteFooter } from "@/components/SiteFooter";
-import { AccountMenu } from "@/components/account/AccountMenu";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
 import { SAMPLE_RESUME } from "@/lib/sample";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/site";
 import { PRESETS } from "@/lib/templates";
 import { PAPER_CSS } from "@/lib/paper-css";
 
@@ -26,21 +25,6 @@ export default function TemplatesPage() {
       <style>{PAPER_CSS}</style>
       <JsonLd data={[breadcrumbLd([{ name: "Home", path: "/" }, { name: "ATS resume templates", path: "/ats-resume-templates" }]), list]} />
       <main id="main" className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8 sm:py-12">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <Link href="/" className="font-display text-xl">
-            {SITE_NAME}
-          </Link>
-          <nav aria-label="Main" className="flex items-center gap-1 whitespace-nowrap text-sm">
-            <Link href="/guides/ats-friendly-resume" prefetch={false} className="hidden min-h-10 items-center rounded-lg px-3 text-ink-2 hover:bg-surface-2 hover:text-ink sm:inline-flex">
-              ATS checklist
-            </Link>
-            <Link href="/quick" prefetch={false} className="inline-flex min-h-10 items-center rounded-lg px-3 font-medium text-accent hover:bg-accent-soft">
-              Quick resume
-            </Link>
-            <AccountMenu />
-          </nav>
-        </header>
-
         <nav aria-label="Breadcrumb" className="text-sm text-ink-2">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li>

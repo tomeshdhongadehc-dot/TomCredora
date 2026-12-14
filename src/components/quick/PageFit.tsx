@@ -43,7 +43,7 @@ const compose = (resume: Resume, config: TemplateConfig, plan: Item[], k: number
  * the points that matter least for this job go. It shows exactly what changed and can undo it. The page is measured
  * on a hidden copy of the real resume, so what is counted is what is printed.
  */
-export function PageFit({ resume, config, jd, onApply }: { resume: Resume; config: TemplateConfig; jd: string; onApply: (resume: Resume, config: TemplateConfig) => void }) {
+export function PageFit({ resume, config, jd, onApply, active = true }: { resume: Resume; config: TemplateConfig; jd: string; onApply: (resume: Resume, config: TemplateConfig) => void; /** false while it is hidden: nothing can be measured then */ active?: boolean }) {
   const [run, setRun] = useState<Run | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [info, setInfo] = useState<{ pages: number; over: number } | null>(null);
@@ -74,7 +74,7 @@ export function PageFit({ resume, config, jd, onApply }: { resume: Resume; confi
       return;
     }
     setRun({ ...run, k: run.k + 1 });
-  }, [run, view]);
+  }, [run, view, active]);
 
   // fonts arriving can change the count: measure again once they are ready
   useLayoutEffect(() => {

@@ -63,10 +63,10 @@ export function SkillGapPanel({ jd, resume, onAdd, onRemove }: Props) {
         </div>
       )}
       <div>
-        <p className="text-sm font-medium">{missing.length ? "The job also asks for these, and they are not in your profile." : "Anything else from this job that you have?"}</p>
-        <p className="mb-2 text-xs text-ink-2">Tap only the ones you really have. We never add a skill for you, and tapped ones are saved to your profile.</p>
+        <p className="text-sm font-medium">{missing.length ? "The job also asks for these, and they are not in your details." : "Anything else from this job that you have?"}</p>
+        <p className="mb-2 text-xs text-ink-2">Tap only the ones you really have. We never add a skill for you, and tapped ones are saved to your details.</p>
         {missing.length > 0 && (
-          <div role="group" aria-label="Skills in this job that are not in your profile" className="flex flex-wrap gap-2">
+          <div role="group" aria-label="Skills in this job that are not in your details" className="flex flex-wrap gap-2">
             {missing.map((s) => {
               const on = tapped.includes(s);
               return (

@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { goStep } from "./quick-steps";
 
 const JD = "Senior Frontend Engineer building React and TypeScript apps with Next.js, GraphQL and AWS. Docker required. Mentor juniors.";
 
@@ -11,14 +12,20 @@ async function ready(page: Page) {
     const body = JSON.parse(route.request().postData() ?? "{}");
     await route.fulfill({ json: { resume: { ...body.profile, summary: "Frontend engineer with 6 years building React and TypeScript products used by millions." }, issues: [], questions: [], ledger: [] } });
   });
-  await page.getByRole("button", { name: "Load example profile" }).click();
+  await makeAndEdit(page);
+}
+/** Example profile, a job, create, then on to the edit step. */
+async function makeAndEdit(page: Page) {
+  await page.getByRole("button", { name: "Load example details" }).click();
+  await goStep(page, "Job");
   await page.getByLabel("Paste the job description").fill(JD);
+  await goStep(page, "Create");
   await page.getByLabel(/These details are accurate/).check();
   await page.getByRole("button", { name: /Create (my resume|again)|Creating/ }).click();
   await expect(page.getByLabel("Your resume", { exact: true })).toBeVisible({ timeout: 20_000 });
+  await goStep(page, "Edit");
 }
 const paper = (page: Page) => page.locator("[data-resume-paper]").first();
-const card = (page: Page) => page.locator("section, div").filter({ has: page.getByRole("heading", { name: "Edit and improve your content" }) }).last();
 
 test.describe("edit and improve your content", () => {
   test("the summary: tell the AI what you want, see it, and only then use it", async ({ page }) => {
@@ -89,11 +96,7 @@ test.describe("edit and improve your content", () => {
       const body = JSON.parse(route.request().postData() ?? "{}");
       await route.fulfill({ json: { resume: body.profile, issues: [], questions: [], ledger: [] } });
     });
-    await page.getByRole("button", { name: "Load example profile" }).click();
-    await page.getByLabel("Paste the job description").fill(JD);
-    await page.getByLabel(/These details are accurate/).check();
-    await page.getByRole("button", { name: /Create (my resume|again)|Creating/ }).click();
-    await expect(page.getByLabel("Your resume", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await makeAndEdit(page);
     const g = page.getByRole("group", { name: /^Change this summary/ });
     await expect(g.getByRole("button", { name: /^Ask the AI/ })).toHaveCount(0); // nothing to reword yet
     await g.getByRole("button", { name: /^Edit by hand/ }).click();
@@ -151,4 +154,3 @@ test.describe("edit and improve your content", () => {
     expect(r.violations.map((v) => `${v.id}: ${v.nodes[0]?.html.slice(0, 120)}`)).toEqual([]);
   });
 });
-void card;

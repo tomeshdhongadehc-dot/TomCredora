@@ -20,6 +20,8 @@
   --dur-fast: 120ms;
   --dur: 220ms;
   --dur-slow: 420ms;
+  /* the height the navigation bar takes at the top of a page */
+  --nav-h: 4.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -132,4 +134,48 @@ input[aria-invalid="true"],
 select[aria-invalid="true"],
 textarea[aria-invalid="true"] {
   border-color: var(--bad);
+}
+
+/* ---- Frosted glass (navigation bar and sidebar) ---- */
+.glass {
+  background-color: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 65%, var(--line));
+  box-shadow: 0 1px 2px rgb(27 26 23 / 0.05), 0 12px 32px -14px rgb(27 26 23 / 0.28);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .glass { border-color: color-mix(in srgb, #ffffff 12%, transparent); }
+}
+/* people who ask for less transparency get a solid surface */
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background-color: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* a menu that opens over the page needs more body behind its words */
+.glass.glass-solid { background-color: color-mix(in srgb, var(--surface) 92%, transparent); }
+/* the bar can float over dark parts of a page, so its words take the strongest ink while it floats */
+.glass-nav[data-scrolled="true"] nav > :is(a, button),
+.glass-nav[data-scrolled="true"] nav > span > a:first-child { color: var(--ink); }
+
+/* the navigation bar stays on screen, except on very short screens where it would cover too much */
+.nav-stick { position: sticky; top: 0; }
+html:where(:has(.nav-stick)) { scroll-padding-top: calc(var(--nav-h) + 0.5rem); }
+@media (min-width: 64rem) {
+  .nav-stick-wide { position: sticky; top: 0; }
+  html:where(:has(.nav-stick-wide)) { scroll-padding-top: calc(var(--nav-h) + 0.5rem); }
+  /* a page's own sticky bar floats under the navigation bar as a second pane */
+  .page-bar { width: 100%; max-width: 66rem; margin-inline: auto; border: 1px solid var(--line); border-radius: 1.25rem; box-shadow: 0 10px 28px -18px rgb(27 26 23 / 0.35); }
+}
+@media (max-height: 500px) {
+  .nav-stick, .nav-stick-wide { position: static; }
+  .page-bar { top: 0; }
+}
+
+/* A page with floating glass (the home page): a soft wash of colour behind it, from the very top, for it to pick up. */
+body:has(> .shell) {
+  background-image:
+    radial-gradient(42rem 32rem at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
+    radial-gradient(38rem 30rem at 100% 8rem, color-mix(in srgb, var(--warn) 9%, transparent), transparent 70%);
+  background-repeat: no-repeat;
 }

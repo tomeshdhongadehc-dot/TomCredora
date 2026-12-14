@@ -181,6 +181,24 @@ describe("rewriting as the person asks", () => {
     expect(u.match(/<instruction>/g)).toHaveLength(1);
     expect(u.match(/<\/instruction>/g)).toHaveLength(1);
   });
+  it("writes from the person's own description: no text needed, and their facts are not flagged as new", async () => {
+    const w = rewriteRequestSchema.parse({ kind: "bullet", text: "", write: true, instruction: "led 4 engineers moving our app to AWS, cut hosting cost by 30%", role: "Engineer" });
+    const { provider, calls } = fake('{"text": "Led 4 engineers moving the app to AWS, cutting hosting cost by 30%"}');
+    const r = await rewriteText({ provider, request: w });
+    expect(calls[0].system).toMatch(/WRITE ONE piece/);
+    expect(calls[0].user).toContain("<mode>write</mode>");
+    expect(calls[0].user).not.toContain("<text>");
+    expect(r.novel).toEqual([]);
+  });
+  it("a number the description never gave is still flagged when writing", async () => {
+    const w = rewriteRequestSchema.parse({ kind: "bullet", text: "", write: true, instruction: "led 4 engineers moving our app to AWS", role: "Engineer" });
+    const r = await rewriteText({ provider: fake('{"text": "Led 4 engineers moving the app to AWS, cutting cost by 60%"}').provider, request: w });
+    expect(r.novel).toContain("60%");
+  });
+  it("writing needs a real description and no text", () => {
+    expect(() => rewriteRequestSchema.parse({ kind: "bullet", text: "", write: true, instruction: "short" })).toThrow();
+    expect(() => rewriteRequestSchema.parse({ kind: "bullet", text: "something already here", write: true, instruction: "led 4 engineers on a migration" })).toThrow();
+  });
   it("needs a real instruction and text of a sensible length", () => {
     expect(() => rq({ instruction: "a" })).toThrow();
     expect(() => rq({ text: "abc" })).toThrow();

@@ -128,7 +128,7 @@ test.describe("coming back to the page", () => {
     await page.goto("/signin");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("You are signed in");
     await expect(email(page)).toHaveCount(0);
-    await expect(page.getByRole("link", { name: "Go to my profile" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Go to my details" })).toBeVisible();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in to save your work");
   });

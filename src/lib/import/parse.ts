@@ -372,13 +372,13 @@ export function parseResumeText(text: string): ImportReport {
 
   const resume = looseResume({ contact, summary, skills: skills.length ? skills : [{ label: "Skills", items: [] }], experience, education, projects, certifications });
 
-  if (!sections.some((s) => s.id !== "other")) notes.push("We could not find section headings such as Experience or Education, so only your contact details were filled in. You can type the rest in your profile.");
+  if (!sections.some((s) => s.id !== "other")) notes.push("We could not find section headings such as Experience or Education, so only your contact details were filled in. You can type the rest in your details.");
   if (!contact.fullName) notes.push("We could not tell your name. Please type it in.");
   if (!contact.email) notes.push("We could not find an email address. Please add it, because it is needed on your resume.");
   const longRoles = experience.filter((e) => e.bullets.length === 0).length;
   if (experience.length && longRoles) notes.push(`${longRoles} job${longRoles > 1 ? "s have" : " has"} no points under ${longRoles > 1 ? "them" : "it"}. Check them.`);
   const skipped = [...new Set(sections.filter((s) => s.id === "other" && s.lines.length).map((s) => s.title))];
-  if (skipped.length) notes.push(`Not imported: ${skipped.slice(0, 4).join(", ")}. They are not part of the profile.`);
+  if (skipped.length) notes.push(`Not imported: ${skipped.slice(0, 4).join(", ")}. They are not part of your details.`);
   if (summaryLines.length) notes.push("Your old summary was not kept. The AI writes a fresh one for each job.");
 
   return {

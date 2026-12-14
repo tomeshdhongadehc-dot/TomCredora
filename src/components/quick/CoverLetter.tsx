@@ -55,7 +55,7 @@ export function CoverLetter({ resume, jd, company, apiKey, saved, onSave }: { re
   return (
     <Card>
       <h2 className="font-display text-xl">Cover letter</h2>
-      <p className="mt-1 text-sm text-ink-2">Written from your profile and this job. It can only use what is in your profile. Your contact details are added here and never sent to the AI.</p>
+      <p className="mt-1 text-sm text-ink-2">Written from your details and this job. It can only use what is in your details. Your contact details are added here and never sent to the AI.</p>
 
       <fieldset className="mt-4">
         <legend className="mb-2 text-sm font-medium">Tone</legend>

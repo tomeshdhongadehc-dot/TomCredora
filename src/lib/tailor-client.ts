@@ -50,7 +50,7 @@ export function useTailor(apiKey: string) {
   return useCallback(
     async (resume: Resume, jd: string): Promise<TailorResult> => {
       const v = validateResume(resume);
-      if (!v.ok) return { ok: false, message: "Fix the highlighted profile fields first: " + Object.values(v.errors).slice(0, 2).join("; ") };
+      if (!v.ok) return { ok: false, message: "Fix the highlighted fields in your details first: " + Object.values(v.errors).slice(0, 2).join("; ") };
       const payload = JSON.stringify({ profile: { ...v.resume, contact: ANONYMOUS_CONTACT }, jd });
       if (keyRef.current?.payload !== payload) keyRef.current = { payload, key: crypto.randomUUID() };
       try {

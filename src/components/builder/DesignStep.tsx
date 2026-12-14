@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import { cleanResume } from "@/lib/clean";
 import { renderLatex } from "@/lib/export/latex";
 import { exportCss } from "@/lib/paper-css";
@@ -19,7 +19,7 @@ import { Button, Card, Chip } from "../ui";
 import { Row, Seg } from "./controls";
 import { LayoutEditor } from "./LayoutEditor";
 
-export type DesignPart = "templates" | "style" | "export";
+export type DesignPart = "layout" | "templates" | "style" | "export";
 
 interface Props {
   resume: Resume;
@@ -27,9 +27,11 @@ interface Props {
   setConfig: (c: TemplateConfig) => void;
   /** Which cards to show. The guided wizard shows all; the workspace shows one per tab. */
   parts?: DesignPart[];
+  /** Show only this many templates, with a card that brings out the rest. Left out: show them all. */
+  firstTemplates?: number;
 }
 
-export function DesignStep({ resume, config, setConfig, parts = ["templates", "style", "export"] }: Props) {
+export function DesignStep({ resume, config, setConfig, parts = ["layout", "templates", "style", "export"], firstTemplates }: Props) {
   const show = (p: DesignPart) => parts.includes(p);
   const [busy, setBusy] = useState<string | null>(null);
   const [showAts, setShowAts] = useState(false);
@@ -38,6 +40,25 @@ export function DesignStep({ resume, config, setConfig, parts = ["templates", "s
   const [filter, setFilter] = useState("All");
   const tags = useMemo(() => ["All", ...new Set(PRESETS.flatMap((p) => p.tags).filter((t) => !/page/i.test(t)))], []);
   const shown = PRESETS.filter((p) => filter === "All" || p.tags.includes(filter) || p.id === config.id);
+  const [allShown, setAllShown] = useState(false);
+  const gallery = useRef<HTMLDivElement>(null);
+  const more = useRef<HTMLButtonElement>(null);
+  // The short list is the first few; a template chosen from further down takes the last place, so it is never hidden.
+  const first = shown.slice(0, firstTemplates);
+  const picked = shown.find((p) => p.id === config.id);
+  if (picked && !first.includes(picked)) first[first.length - 1] = picked;
+  const hidden = shown.length - first.length;
+  const cards = allShown ? shown : first;
+  function showAll() {
+    const next = !allShown;
+    setAllShown(next);
+    // carry on from the first one that appeared, or come back to the card after closing the long list
+    requestAnimationFrame(() => {
+      if (!next) return more.current?.scrollIntoView({ block: "nearest" });
+      const added = shown.find((p) => !first.includes(p));
+      gallery.current?.querySelector<HTMLElement>(`[data-template="${added?.id}"]`)?.focus();
+    });
+  }
 
   const cleaned = useMemo(() => cleanResume(resume), [resume]);
   const hasContent = cleaned.contact.fullName.length > 0;
@@ -91,28 +112,44 @@ export function DesignStep({ resume, config, setConfig, parts = ["templates", "s
 
   return (
     <div className="space-y-5">
+      {show("layout") && (
+      <Card>
+        <h2 className="font-display text-xl">Arrange your resume</h2>
+        <p className="mb-4 text-sm text-ink-2">Choose which sections appear, rename them, and put them in the order you want. The preview follows as you change them.</p>
+        <LayoutEditor config={config} set={set} empty={emptySections} />
+        {!show("style") && warnings.length > 0 && (
+          <ul aria-label="Design warnings" className="mt-4 space-y-1.5 rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn">
+            {warnings.map((w) => <li key={w.id}>{w.message}</li>)}
+          </ul>
+        )}
+      </Card>
+      )}
+
       {show("templates") && (
       <Card>
         <h2 className="font-display text-xl">Choose a template</h2>
         <p className="mb-3 text-sm text-ink-2">All {PRESETS.length} are single-column and ATS-safe. Thumbnails show your real content.</p>
-        <div role="group" aria-label="Filter templates" className="mb-4 flex flex-wrap gap-1.5">
+        <div role="group" aria-label="Filter templates" className="mb-4 flex w-0 min-w-full gap-1.5 overflow-x-auto pb-1 sm:w-auto sm:min-w-0 sm:flex-wrap sm:overflow-visible sm:pb-0">
           {tags.map((t) => (
             <button
               key={t}
-              onClick={() => setFilter(t)}
+              onClick={() => { setFilter(t); setAllShown(false); }}
               aria-pressed={filter === t}
-              className={`rounded-full px-3 py-1 text-xs transition-colors duration-[var(--dur)] ${filter === t ? "bg-accent text-accent-ink" : "bg-surface-2 text-ink-2 hover:text-ink"}`}
+              className={`min-h-11 shrink-0 rounded-full px-3.5 py-1 text-xs transition-colors duration-[var(--dur)] sm:min-h-0 sm:px-3 ${filter === t ? "bg-accent text-accent-ink" : "bg-surface-2 text-ink-2 hover:text-ink"}`}
             >
               {t}
             </button>
           ))}
         </div>
-        <div role="radiogroup" aria-label="Template" className="grid grid-cols-2 gap-3">
-          {shown.map((p) => {
+        <div ref={gallery} className="grid grid-cols-2 gap-3">
+        {/* `contents`: the templates and the "show more" card share one grid, while only the templates are choices */}
+        <div role="radiogroup" aria-label="Template" className="contents">
+          {cards.map((p) => {
             const on = config.id === p.id;
             return (
               <button
                 key={p.id}
+                data-template={p.id}
                 role="radio"
                 aria-checked={on}
                 onClick={() => setConfig(p.config)}
@@ -129,6 +166,22 @@ export function DesignStep({ resume, config, setConfig, parts = ["templates", "s
               </button>
             );
           })}
+        </div>
+          {hidden > 0 && (
+            <button
+              ref={more}
+              type="button"
+              onClick={showAll}
+              aria-expanded={allShown}
+              className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-line bg-surface-2/40 p-4 text-center transition duration-[var(--dur)] ease-[var(--ease-out)] hover:-translate-y-0.5 hover:border-accent hover:bg-accent-soft/40"
+            >
+              <span aria-hidden className="grid size-12 place-items-center rounded-full bg-accent-soft font-display text-lg text-accent">
+                {allShown ? "−" : `+${hidden}`}
+              </span>
+              <span className="text-sm font-medium">{allShown ? "Show fewer templates" : "Show more templates"}</span>
+              {!allShown && <span className="text-xs text-ink-2">{hidden} more {hidden === 1 ? "design" : "designs"}</span>}
+            </button>
+          )}
         </div>
       </Card>
       )}
@@ -289,9 +342,6 @@ export function DesignStep({ resume, config, setConfig, parts = ["templates", "s
           </Row>
         </div>
 
-        <h3 className="mb-3 mt-6 font-display text-lg">Arrange your resume</h3>
-        <LayoutEditor config={config} set={set} empty={emptySections} />
-
         {warnings.length > 0 && (
           <ul aria-label="Design warnings" className="mt-4 space-y-1.5 rounded-lg bg-warn-soft px-3 py-2 text-xs text-warn">
             {warnings.map((w) => <li key={w.id}>{w.message}</li>)}
@@ -304,7 +354,7 @@ export function DesignStep({ resume, config, setConfig, parts = ["templates", "s
       <Card>
         <h2 className="font-display text-xl">Export</h2>
         <p className="mb-4 text-sm text-ink-2">Everything is generated in your browser. Nothing is uploaded.</p>
-        {needsName && <p className="mb-3 rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn">Add your name in the Profile step to enable exports.</p>}
+        {needsName && <p className="mb-3 rounded-lg bg-warn-soft px-3 py-2 text-sm text-warn">Add your name in the Details step to enable exports.</p>}
         <div className="grid gap-2 sm:grid-cols-2">
           <Button disabled={needsName} onClick={() => run("pdf", () => printAsPdf(name("pdf").replace(/\.pdf$/, "")))}>Download PDF</Button>
           <Button variant="ghost" disabled={needsName || busy === "docx"} onClick={() => run("docx", async () => {

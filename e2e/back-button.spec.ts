@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { goStep } from "./quick-steps";
 
 /**
  * Pressing Back (or reloading, or leaving and coming back) must never cost anyone their typing, like a Google Form.
@@ -44,13 +45,18 @@ test.describe("typed data survives Back and Forward", () => {
 
   test("quick resume: the pasted job description", async ({ page }) => {
     await openTool(page, /Quick resume/);
+    await goStep(page, "Job");
     await page.getByLabel("Paste the job description").fill(JD);
-    await backAndForward(page);
+    await page.goBack(); // pressed by mistake: one step back, not off the page
+    await expect(page.getByRole("button", { name: /^Step 1: Details/ })).toHaveAttribute("aria-current", "step");
+    await backAndForward(page); // out to the landing page and in again
+    await page.goForward();
+    await expect(page).toHaveURL(/\/quick\?step=job$/);
     await expect(page.getByLabel("Paste the job description")).toHaveValue(JD);
   });
 
   test("profile: fields, unfinished email, taps, and the text typed into add-your-own boxes", async ({ page }) => {
-    await openTool(page, /Profile/);
+    await openTool(page, /My details/);
     await page.getByLabel("Full name").fill("Meera Iyer");
     await page.getByLabel("Email").fill("meera@"); // not a valid email yet
     await page.getByRole("radio", { name: "Software & IT" }).click();

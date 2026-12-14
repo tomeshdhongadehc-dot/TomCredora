@@ -88,13 +88,15 @@ test("export shows a confirmation the user can see and a screen reader announces
 
 });
 
-test("the header has a way to the profile and to the quick resume", async ({ page }) => {
+test("the header has a way to your details and to the quick resume", async ({ page, isMobile }) => {
   await page.goto("/");
-  const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link", { name: /Profile/ })).toBeVisible();
-  await nav.getByRole("link", { name: /Profile/ }).click();
+  // a phone keeps the menu behind a button
+  if (isMobile) await page.getByRole("button", { name: "Open the menu" }).click();
+  const nav = isMobile ? page.getByRole("dialog", { name: "Menu" }) : page.getByRole("navigation", { name: "Main" });
+  await expect(nav.getByRole("link", { name: "Quick resume" })).toBeVisible();
+  await nav.getByRole("link", { name: "My details" }).click();
   await expect(page).toHaveURL(/\/profile$/, { timeout: 20_000 }); // the first visit to a page compiles it on the dev server
-  await expect(page.getByRole("heading", { name: "Your profile, filled once" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your details, filled once" })).toBeVisible();
 });
 
 test.describe("the template section shows six, with a button for the rest", () => {

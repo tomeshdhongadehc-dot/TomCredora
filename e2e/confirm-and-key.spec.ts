@@ -102,7 +102,7 @@ test.describe("truthfulness: confirming AI-added wording", () => {
     await mockTailor(page);
     await page.getByRole("button", { name: "Tailor with AI" }).click();
     await expect(page.getByRole("region", { name: "Bullets to confirm" })).toBeVisible();
-    await page.getByRole("button", { name: "Step 1: Profile" }).click();
+    await page.getByRole("button", { name: "Step 1: Details" }).click();
     await page.getByRole("button", { name: "Step 3: Review" }).click();
     await edit(page, isMobile);
     await expect(page.getByRole("region", { name: "Bullets to confirm" })).toContainText(`AI wrote: ${EMBELLISHED}`);

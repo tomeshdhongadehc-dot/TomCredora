@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { PRESETS } from "../src/lib/templates";
+import { goStep } from "./quick-steps";
 
 /**
  * The app must never log a console error or React warning, whatever the user clicks. (Mixing the CSS `padding`
@@ -69,6 +70,7 @@ test.describe("no console errors or React warnings", () => {
     await page.reload();
     await page.getByRole("button", { name: "Load example" }).click();
     if (isMobile) await page.getByRole("tablist", { name: "Workspace view" }).getByRole("tab", { name: "Design" }).click();
+    await page.getByRole("button", { name: /Show more templates/ }).click();
     for (const p of PRESETS) await page.getByRole("radio", { name: new RegExp(`^${p.name}`) }).click();
     await cycleControls(page);
     expect(problems).toEqual([]);
@@ -104,6 +106,20 @@ test("profile and quick pages log nothing while a profile is built and used", as
   await page.getByLabel("Phone").fill("98765 43210");
   await page.getByRole("button", { name: "+ Add a project" }).click();
   await page.goto("/quick");
+  await goStep(page, "Create");
   await page.getByLabel(/These details are accurate/).check();
+  await page.route("**/api/v1/tailor", async (route) => {
+    const body = JSON.parse(route.request().postData() ?? "{}");
+    await route.fulfill({ json: { resume: body.profile, issues: [], questions: [], ledger: [] } });
+  });
+  await goStep(page, "Job");
+  await page.getByLabel("Paste the job description").fill(JD);
+  await goStep(page, "Create");
+  await page.getByRole("button", { name: "Create my resume" }).click();
+  await expect(page.getByLabel("Your resume", { exact: true })).toBeVisible({ timeout: 20_000 });
+  for (const step of ["Edit", "Download", "Details", "Check"] as const) await goStep(page, step);
+  await page.goBack();
+  await page.reload();
+  await expect(page.getByLabel("Your resume", { exact: true })).toBeAttached();
   expect(problems).toEqual([]);
 });

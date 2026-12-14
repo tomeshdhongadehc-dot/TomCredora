@@ -147,7 +147,7 @@ test.describe("profile page", () => {
 
     // a new resume from the profile, from the Resumes dialog
     await page.getByRole("button", { name: /My resumes/ }).click();
-    await page.getByRole("button", { name: "New from my profile" }).click();
+    await page.getByRole("button", { name: "New from my details" }).click();
     await expect(page.getByLabel("Full name")).toHaveValue("Meera Iyer");
   });
 

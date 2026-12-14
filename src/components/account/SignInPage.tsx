@@ -8,13 +8,12 @@ import { DEFAULT_NEXT, NEXT_KEY, safeNext } from "@/lib/auth/next";
 import { startSync } from "@/lib/sync/boot";
 import { useAccount } from "@/lib/sync/use-account";
 import { usePersistedText } from "@/lib/use-persisted-text";
-import { SITE_NAME } from "@/lib/site";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RESEND_SECONDS = 30;
 
 const BENEFITS = [
-  { t: "Never lose your work", d: "Clear your browser or lose your phone and your profile and resumes are still here." },
+  { t: "Never lose your work", d: "Clear your browser or lose your phone and your details and resumes are still here." },
   { t: "Every device", d: "Start on your laptop, finish on your phone. Edits merge, nothing is overwritten." },
   { t: "No password", d: "We email you a link, or you continue with Google. Nothing to remember or leak." },
   { t: "Yours to delete", d: "One button removes everything we keep. Your name, email and phone are never sent to the AI." },
@@ -206,16 +205,13 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
   const shortcut = !!last && !email.trim();
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <main id="main" className="flex flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 lg:col-start-2 lg:row-start-1 lg:px-12">
-        <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-          <Link href="/" className="font-display text-xl">
-            {SITE_NAME}
-          </Link>
+    <div className="flex-1 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <main id="main" className="flex flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 sm:px-8 lg:col-start-2 lg:row-start-1 lg:px-12">
+        <div className="flex justify-end">
           <Link href={hasNext ? next : "/quick"} prefetch={false} className="inline-flex min-h-11 items-center rounded-lg px-2 text-sm text-ink-2 hover:text-ink hover:underline">
             Continue without an account
           </Link>
-        </header>
+        </div>
 
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-8 sm:py-12">
           <h1 ref={heading} tabIndex={-1} className="font-display text-3xl leading-tight outline-none sm:text-4xl">
@@ -224,7 +220,7 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
 
           {mode === "off" ? (
             <div className="mt-4 space-y-4">
-              <p className="text-ink-2">Accounts are not switched on for this site yet. Everything still works: your profile and resumes are saved in this browser.</p>
+              <p className="text-ink-2">Accounts are not switched on for this site yet. Everything still works: your details and resumes are saved in this browser.</p>
               <Link href="/quick" className={primary}>
                 Make a resume
               </Link>
@@ -232,11 +228,11 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
           ) : signedIn ? (
             <div className="mt-4 space-y-5" role="status">
               <p className="text-ink-2">
-                Signed in as <strong className="break-all text-ink">{acc.email}</strong>. Your profile and resumes are kept safe and follow you to other devices.
+                Signed in as <strong className="break-all text-ink">{acc.email}</strong>. Your details and resumes are kept safe and follow you to other devices.
               </p>
               <div className="space-y-3">
                 <Link href={next} prefetch={false} className={primary}>
-                  {hasNext ? "Continue" : "Go to my profile"}
+                  {hasNext ? "Continue" : "Go to my details"}
                 </Link>
                 <Link href="/quick" prefetch={false} className={secondary}>
                   Make a resume
@@ -290,7 +286,7 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
           ) : (
             <>
               <p className="mt-3 text-ink-2">
-                {up ? "Save your profile and resumes and use them on any device. Free, no password, no card." : "Keep your profile and resumes safe and use them on any device. Without an account everything stays in this browser only."}
+                {up ? "Save your details and resumes and use them on any device. Free, no password, no card." : "Keep your details and resumes safe and use them on any device. Without an account everything stays in this browser only."}
               </p>
               <ol aria-label="How signing in works" className="mt-5 grid grid-cols-3 gap-2 text-center text-xs leading-snug text-ink-2">
                 {(up ? STEPS_UP : STEPS).map((s, i) => (

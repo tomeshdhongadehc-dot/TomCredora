@@ -16,12 +16,13 @@ import { useProfile } from "@/lib/use-profile";
 import { loadWorkspace } from "@/lib/workspace";
 import { hasContent } from "@/lib/draft-model";
 import type { Resume } from "@/lib/schema";
-import { AccountMenu } from "../account/AccountMenu";
 import { SaveNudge } from "../account/SaveNudge";
 import { Button, Card } from "../ui";
 import { Combobox } from "./Combobox";
 import { CityField, PhoneField } from "./ProfileFields";
 import { SaveBar } from "./SaveBar";
+import { SectionRail } from "../shell/SectionRail";
+import { DETAILS_SECTIONS } from "../shell/sections";
 
 const ImportResume = dynamic(() => import("./ImportResume").then((m) => m.ImportResume), {
   loading: () => <div role="status" className="h-32 animate-pulse rounded-2xl bg-surface-2" aria-label="Loading" />,
@@ -50,7 +51,7 @@ function Pick({ on, onClick, children, disabled }: { on: boolean; onClick: () =>
       aria-pressed={on}
       disabled={disabled}
       onClick={onClick}
-      className={`rounded-full border px-3 py-1.5 text-sm transition-colors duration-[var(--dur-fast)] disabled:cursor-not-allowed disabled:opacity-50 ${on ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface text-ink hover:border-ink-2/60 hover:bg-surface-2"}`}
+      className={`min-h-11 rounded-full border px-3 py-1.5 text-sm transition-colors sm:min-h-0 duration-[var(--dur-fast)] disabled:cursor-not-allowed disabled:opacity-50 ${on ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface text-ink hover:border-ink-2/60 hover:bg-surface-2"}`}
     >
       {on && <span aria-hidden>✓ </span>}
       {children}
@@ -152,9 +153,9 @@ function TechField({ id, tech, onChange }: { id: string; tech: string[]; onChang
   );
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
+function Section({ id, title, hint, children }: { id: string; title: string; hint?: string; children: ReactNode }) {
   return (
-    <Card>
+    <Card id={id}>
       <h2 className="font-display text-xl">{title}</h2>
       {hint && <p className="mt-1 text-sm text-ink-2">{hint}</p>}
       <div className="mt-4 space-y-4">{children}</div>
@@ -345,43 +346,35 @@ export function ProfileEditor() {
       const cur = loadWorkspace(getStorage()).draft.resume;
       if (!hasContent(cur)) return setImportMsg("Your current resume is empty.");
       update(() => profileFromResume(cur, profile.focus));
-      setImportMsg("Done. Your current resume's details are now your profile.");
+      setImportMsg("Done. Your details are now filled in from your current resume.");
     } catch {
       setImportMsg("Could not read your current resume.");
     }
   };
   const canImport = !profileHasContent(profile);
 
-  if (!ready) return <div role="status" className="mx-auto mt-20 h-96 max-w-3xl animate-pulse rounded-2xl bg-surface-2" aria-label="Loading profile" />;
+  if (!ready) return <div role="status" className="mx-auto mt-20 h-96 max-w-3xl animate-pulse rounded-2xl bg-surface-2" aria-label="Loading your details" />;
 
   const addLink = (label: string) => setContact({ links: [...r.contact.links, { label, url: "" }].slice(0, 5) });
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:py-10">
-      <header className="flex flex-wrap items-center gap-3">
-        <Link href="/" className="font-display text-lg">TomCredora</Link>
-        <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-accent">My profile</span>
-        <nav aria-label="Other modes" className="ml-auto flex flex-wrap gap-1 text-sm">
-          <Link href="/quick" className="rounded-lg px-3 py-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink">Quick resume</Link>
-          <Link href="/studio" className="rounded-lg px-3 py-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink">Workspace</Link>
-          <Link href="/jobs" className="rounded-lg px-3 py-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink">Applications</Link>
-          <AccountMenu />
-        </nav>
-      </header>
+    <>
+    <SectionRail sections={DETAILS_SECTIONS} />
+    <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:py-8">
       <main id="main" className="space-y-5">
 
       <div>
-        <h1 className="font-display text-3xl">Your profile, filled once</h1>
-        <p className="mt-1 text-ink-2">The details that never change. Every resume starts from this, and the AI adds the job-specific wording on a copy, so your profile stays exactly as you set it.</p>
+        <h1 className="font-display text-3xl">Your details, filled once</h1>
+        <p className="mt-1 text-ink-2">The details that never change. Every resume starts from this, and the AI adds the job-specific wording on a copy, so your details stay exactly as you set them.</p>
       </div>
 
       <SaveNudge kind="profile" when={ready && hasContent(profile.resume)} />
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="font-medium">Profile strength <span className="tabular-nums" data-testid="strength">{score.pct}%</span></p>
+          <p className="font-medium">Completeness <span className="tabular-nums" data-testid="strength">{score.pct}%</span></p>
         </div>
-        <div role="progressbar" aria-label="Profile strength" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score.pct} className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2">
+        <div role="progressbar" aria-label="Details completeness" aria-valuemin={0} aria-valuemax={100} aria-valuenow={score.pct} className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2">
           <div className="h-full rounded-full bg-accent transition-[width] duration-[var(--dur)]" style={{ width: `${score.pct}%` }} />
         </div>
         {score.missing.length > 0 ? (
@@ -410,18 +403,18 @@ export function ProfileEditor() {
         )}
       </Card>
 
-      <Section title="Your field" hint="Pick one. It gives you tap-to-add skills, job titles and duties below.">
+      <Section id="field" title="Your field" hint="Pick one. It gives you tap-to-add skills, job titles and duties below.">
         <div role="radiogroup" aria-label="Your field" className="flex flex-wrap gap-2">
           {FAMILIES.map((f) => (
             <button key={f.id} type="button" role="radio" aria-checked={profile.focus === f.id} onClick={() => update((p) => ({ ...p, focus: p.focus === f.id ? "" : f.id }))}
-              className={`rounded-full border px-3 py-1.5 text-sm transition-colors ${profile.focus === f.id ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface hover:bg-surface-2"}`}>
+              className={`min-h-11 rounded-full border px-3 py-1.5 text-sm transition-colors sm:min-h-0 ${profile.focus === f.id ? "border-accent bg-accent text-accent-ink" : "border-line bg-surface hover:bg-surface-2"}`}>
               {f.label}
             </button>
           ))}
         </div>
       </Section>
 
-      <Section title="About you">
+      <Section id="about" title="About you">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Labelled label="Your title (optional)" tip="The line under your name, like Frontend Developer. You can leave it empty." hint="The line under your name, like Frontend Developer.">
@@ -475,7 +468,7 @@ export function ProfileEditor() {
         </div>
       </Section>
 
-      <Section title="Skills" hint={family ? `Tap the ones you really have. ${skillTotal} of ${MAX_SKILLS} chosen.` : "Pick your field above for one-tap suggestions, or add your own."}>
+      <Section id="skills" title="Skills" hint={family ? `Tap the ones you really have. ${skillTotal} of ${MAX_SKILLS} chosen.` : "Pick your field above for one-tap suggestions, or add your own."}>
         {categories.map((c) => {
           const chosen = selected(c.label);
           const custom = chosen.filter((x) => !c.suggestions.includes(x));
@@ -511,7 +504,7 @@ export function ProfileEditor() {
         </div>
       </Section>
 
-      <Section title="Work experience" hint="Jobs, internships or freelance. Pick dates, tap what you did.">
+      <Section id="experience" title="Work experience" hint="Jobs, internships or freelance. Pick dates, tap what you did.">
         {r.experience.length > 0 && (
           <ul className="space-y-4" aria-label="Roles">
             {r.experience.map((e, i) => (
@@ -524,7 +517,7 @@ export function ProfileEditor() {
         {r.experience.length < 12 && <Button type="button" variant="ghost" onClick={() => setResume((x) => ({ ...x, experience: [...x.experience, { id: newId(), company: "", role: "", location: "", start: "", end: "", bullets: [] }] }))}>+ Add a role</Button>}
       </Section>
 
-      <Section title="Education">
+      <Section id="education" title="Education">
         {r.education.length > 0 && (
           <ul className="space-y-4" aria-label="Education">
             {r.education.map((e, i) => (
@@ -537,7 +530,7 @@ export function ProfileEditor() {
         {r.education.length < 5 && <Button type="button" variant="ghost" onClick={() => setResume((x) => ({ ...x, education: [...x.education, { id: newId(), school: "", degree: "", start: "", end: "", details: "" }] }))}>+ Add education</Button>}
       </Section>
 
-      <Section title="Certifications" hint="Optional. Tap any you hold.">
+      <Section id="certifications" title="Certifications" hint="Optional. Tap any you hold.">
         <div role="group" aria-label="Certifications" className="flex flex-wrap gap-2">
           {[...(family?.certs ?? []), ...r.certifications.filter((c) => !(family?.certs ?? []).includes(c))].map((c) => (
             <Pick key={c} on={r.certifications.includes(c)} onClick={() => setResume((x) => ({ ...x, certifications: toggleIn(x.certifications, c).slice(0, 10) }))}>{c}</Pick>
@@ -546,7 +539,7 @@ export function ProfileEditor() {
         <div className="max-w-md"><AddOwn persistKey="cert" label="another certification" existing={r.certifications} placeholder="Add your own" onAdd={(t) => setResume((x) => (x.certifications.includes(t) ? x : { ...x, certifications: [...x.certifications, t].slice(0, 10) }))} /></div>
       </Section>
 
-      <Section title="Projects" hint="Optional. A name, what it was built with, and one line on what it does.">
+      <Section id="projects" title="Projects" hint="Optional. A name, what it was built with, and one line on what it does.">
         {r.projects.length > 0 && (
           <ul className="space-y-3" aria-label="Projects">
             {r.projects.map((p, i) => (
@@ -563,7 +556,7 @@ export function ProfileEditor() {
         {r.projects.length < 8 && <Button type="button" variant="ghost" onClick={() => setResume((x) => ({ ...x, projects: [...x.projects, { id: newId(), name: "", link: "", tech: [], bullets: [] }] }))}>+ Add a project</Button>}
       </Section>
 
-      <Section title="Preview" hint="See your details as a resume. Pick a template to try it.">
+      <Section id="preview" title="Preview" hint="See your details as a resume. Pick a template to try it.">
         <Button type="button" variant="ghost" aria-expanded={previewOpen} aria-controls="profile-preview" onClick={() => setPreviewOpen((v) => !v)}>
           {previewOpen ? "Hide preview" : "Show my resume preview"}
         </Button>
@@ -576,6 +569,7 @@ export function ProfileEditor() {
       </main>
       <SaveBar saved={saved} hasContent={profileHasContent(profile)} saveNow={saveNow} />
     </div>
+    </>
   );
 }
 

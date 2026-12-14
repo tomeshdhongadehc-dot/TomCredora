@@ -64,8 +64,8 @@ export function Textarea(p: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea {...p} className={cx(fieldCls, "resize-y leading-relaxed", p.className)} />;
 }
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx("rounded-2xl border border-line bg-surface p-5 sm:p-6", className)}>{children}</section>;
+export function Card({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
+  return <section id={id} className={cx("rounded-2xl border border-line bg-surface p-5 sm:p-6", className)}>{children}</section>;
 }
 
 export function Chip({ tone, children }: { tone: "good" | "bad" | "neutral"; children: ReactNode }) {

@@ -10,9 +10,9 @@ import { Button, Card } from "../ui";
 
 type State =
   | { s: "busy"; mode: BulletMode | "custom" }
-  | { s: "proposal"; mode: BulletMode | "custom"; keyword?: string; instruction?: string; text: string; novel: string[] }
+  | { s: "proposal"; mode: BulletMode | "custom"; keyword?: string; instruction?: string; write?: boolean; text: string; novel: string[] }
   | { s: "editing"; text: string }
-  | { s: "asking"; instruction: string }
+  | { s: "asking"; instruction: string; details?: boolean }
   | { s: "keywords" }
   | { s: "error"; message: string };
 
@@ -27,6 +27,8 @@ interface Item {
   helpers: boolean;
   max: number;
   apply: (text: string) => Resume;
+  /** names an empty slot ("new point"), where the others are named by what they say */
+  label?: string;
 }
 
 const short = (t: string) => (t.length > 40 ? `${t.slice(0, 40)}…` : t);
@@ -47,24 +49,24 @@ export function BulletPolish({ resume, jd, apiKey, onChange }: { resume: Resume;
 
   const setBullet = (roleId: string, index: number, text: string): Resume => ({
     ...resume,
-    experience: resume.experience.map((e) => (e.id === roleId ? { ...e, bullets: e.bullets.map((b, i) => (i === index ? text : b)) } : e)),
+    experience: resume.experience.map((e) => (e.id === roleId ? { ...e, bullets: index < e.bullets.length ? e.bullets.map((b, i) => (i === index ? text : b)) : [...e.bullets, text] } : e)),
   });
   const setProjectLine = (id: string, index: number, text: string): Resume => ({
     ...resume,
     projects: resume.projects.map((p) => (p.id === id ? { ...p, bullets: index < p.bullets.length ? p.bullets.map((b, i) => (i === index ? text : b)) : [...p.bullets, text] } : p)),
   });
 
-  const roles = resume.experience.filter((e) => e.bullets.length > 0);
+  const roles = resume.experience.filter((e) => e.role || e.company);
   const summaryItem: Item = { k: "summary", kind: "summary", text: resume.summary, role: "", company: "", helpers: false, max: LIMITS.summary, apply: (t) => ({ ...resume, summary: t }) };
 
-  async function run(it: Item, mode: BulletMode | "custom", extra?: { keyword?: string; instruction?: string }) {
+  async function run(it: Item, mode: BulletMode | "custom", extra?: { keyword?: string; instruction?: string; write?: boolean }) {
     set(it.k, { s: "busy", mode });
     const skills = (extra?.keyword && !skillNames.includes(extra.keyword) ? [...skillNames, extra.keyword] : skillNames).slice(0, 80);
     const r =
       mode === "custom"
-        ? await callAi<BulletResult>("/api/v1/rewrite", { kind: it.kind, text: it.text, instruction: extra?.instruction ?? "", role: it.role, company: it.company, skills, jd: jd.slice(0, 3000) }, apiKey)
+        ? await callAi<BulletResult>("/api/v1/rewrite", { kind: it.kind, text: extra?.write ? "" : it.text, instruction: extra?.instruction ?? "", write: !!extra?.write, role: it.role, company: it.company, skills, jd: jd.slice(0, 3000) }, apiKey)
         : await callAi<BulletResult>("/api/v1/bullet", { bullet: it.text, mode, role: it.role, company: it.company, skills, ...(extra?.keyword ? { keyword: extra.keyword } : {}) }, apiKey);
-    set(it.k, r.ok ? { s: "proposal", mode, keyword: extra?.keyword, instruction: extra?.instruction, text: r.data.text, novel: r.data.novel } : { s: "error", message: r.message });
+    set(it.k, r.ok ? { s: "proposal", mode, keyword: extra?.keyword, instruction: extra?.instruction, write: extra?.write, text: r.data.text, novel: r.data.novel } : { s: "error", message: r.message });
   }
 
   const btn = "min-h-11 flex-1 px-3 py-1.5 text-xs sm:min-h-9 sm:flex-none";
@@ -73,8 +75,9 @@ export function BulletPolish({ resume, jd, apiKey, onChange }: { resume: Resume;
     const st = state[it.k];
     const busy = st?.s === "busy";
     const candidates = it.helpers ? haveSkills.filter((s) => !it.text.toLowerCase().includes(s.toLowerCase())).slice(0, 8) : [];
-    const can = it.text.trim().length >= 5; // the AI needs something to work from
-    const label = it.kind === "summary" ? "summary" : "point";
+    const can = it.text.trim().length >= 5; // with something written, the AI can reword it
+    const fresh = !can; // with nothing yet, the AI writes it from what the person describes
+    const label = it.label ?? (it.kind === "summary" ? "summary" : "point");
     const save = (text: string) => {
       onChange(it.apply(text.slice(0, it.max)));
       set(it.k, undefined);
@@ -112,8 +115,8 @@ export function BulletPolish({ resume, jd, apiKey, onChange }: { resume: Resume;
                 )}
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <Button className="min-h-11 w-full sm:w-auto" onClick={() => save(st.text)}>Use this</Button>
-                  <Button variant="ghost" className="min-h-11 w-full sm:w-auto" onClick={() => void run(it, st.mode, { keyword: st.keyword, instruction: st.instruction })}>Try again</Button>
-                  {st.mode === "custom" && <Button variant="ghost" className="min-h-11 w-full sm:w-auto" onClick={() => set(it.k, { s: "asking", instruction: st.instruction ?? "" })}>Change my request</Button>}
+                  <Button variant="ghost" className="min-h-11 w-full sm:w-auto" onClick={() => void run(it, st.mode, { keyword: st.keyword, instruction: st.instruction, write: st.write })}>Try again</Button>
+                  {st.mode === "custom" && <Button variant="ghost" className="min-h-11 w-full sm:w-auto" onClick={() => set(it.k, { s: "asking", instruction: st.instruction ?? "", details: st.write })}>Change my request</Button>}
                   <Button variant="quiet" className="min-h-11 w-full sm:w-auto" onClick={() => set(it.k, undefined)}>Keep mine</Button>
                 </div>
               </div>
@@ -121,25 +124,37 @@ export function BulletPolish({ resume, jd, apiKey, onChange }: { resume: Resume;
             {st?.s === "error" && <p role="alert" className="mt-2 rounded-lg bg-bad-soft px-3 py-2 text-sm text-bad">{st.message}</p>}
             {st?.s === "asking" && (
               <div className="mt-3 space-y-2" role="group" aria-label={`Tell the AI what you want for this ${label}`}>
-                <label htmlFor={`ask-${it.k}`} className="block text-xs text-ink-2">Say what you want in your own words. It only rewords what you wrote and never adds facts.</label>
+                <label htmlFor={`ask-${it.k}`} className="block text-xs text-ink-2">
+                  {fresh || st.details
+                    ? "Describe it in your own words, with the real facts (what you did, with what, and the result). The AI writes it from this and adds nothing else."
+                    : "Say what you want in your own words. It only rewords what you wrote and never adds facts."}
+                </label>
                 <textarea
                   id={`ask-${it.k}`}
                   value={st.instruction}
                   maxLength={300}
                   rows={2}
-                  placeholder="For example: make it sound more senior and mention teamwork"
-                  onChange={(ev) => set(it.k, { s: "asking", instruction: ev.target.value })}
+                  placeholder={fresh || st.details ? "For example: led 4 engineers moving our app to AWS, cut hosting cost by 30%" : "For example: make it sound more senior and mention teamwork"}
+                  onChange={(ev) => set(it.k, { s: "asking", instruction: ev.target.value, details: st.details })}
                   className="w-full resize-y rounded-lg border border-line bg-surface px-3 py-2 text-base leading-relaxed sm:text-sm"
                 />
+                {can && (
+                  <label className="flex items-start gap-2 text-xs text-ink-2">
+                    <input type="checkbox" checked={!!st.details} onChange={(ev) => set(it.k, { s: "asking", instruction: st.instruction, details: ev.target.checked })} className="mt-0.5 size-4 accent-[var(--accent)]" />
+                    <span>Write it fresh from my description, with new details I am describing (I confirm they are true)</span>
+                  </label>
+                )}
+                {!(fresh || st.details) && (
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Ideas">
                   {IDEAS.map((i) => (
-                    <button key={i} type="button" onClick={() => set(it.k, { s: "asking", instruction: i })} className="min-h-11 rounded-full bg-accent-soft px-4 text-xs font-medium text-accent hover:brightness-95 sm:min-h-9 sm:px-3">
+                    <button key={i} type="button" onClick={() => set(it.k, { s: "asking", instruction: i, details: st.details })} className="min-h-11 rounded-full bg-accent-soft px-4 text-xs font-medium text-accent hover:brightness-95 sm:min-h-9 sm:px-3">
                       {i}
                     </button>
                   ))}
                 </div>
+                )}
                 <div className="flex flex-col gap-2 sm:flex-row">
-                  <Button className="min-h-11 w-full sm:w-auto" disabled={st.instruction.trim().length < 3 || !can} onClick={() => void run(it, "custom", { instruction: st.instruction.trim() })}>Rewrite it</Button>
+                  <Button className="min-h-11 w-full sm:w-auto" disabled={st.instruction.trim().length < (fresh || st.details ? 15 : 3)} onClick={() => void run(it, "custom", { instruction: st.instruction.trim(), write: fresh || !!st.details })}>{fresh || st.details ? "Write it" : "Rewrite it"}</Button>
                   <Button variant="ghost" className="min-h-11 w-full sm:w-auto" onClick={() => set(it.k, undefined)}>Cancel</Button>
                 </div>
               </div>
@@ -177,11 +192,9 @@ export function BulletPolish({ resume, jd, apiKey, onChange }: { resume: Resume;
                     </Button>
                   </>
                 )}
-                {can && (
-                  <Button variant="ghost" className={btn} disabled={busy} aria-label={`Ask the AI to rewrite: ${short(it.text)}`} onClick={() => set(it.k, { s: "asking", instruction: "" })}>
-                    {busy && st.mode === "custom" ? "Working…" : "Ask the AI…"}
-                  </Button>
-                )}
+                <Button variant="ghost" className={btn} disabled={busy} aria-label={can ? `Ask the AI to rewrite: ${short(it.text)}` : `Describe it and let the AI write it: ${label}`} onClick={() => set(it.k, { s: "asking", instruction: "" })}>
+                  {busy && st.mode === "custom" ? "Working…" : can ? "Ask the AI…" : "Describe it, AI writes"}
+                </Button>
                 <Button variant="quiet" className={btn} disabled={busy} aria-label={`Edit by hand: ${short(it.text)}`} onClick={() => set(it.k, { s: "editing", text: it.text })}>
                   {it.text ? "Edit" : "Write one"}
                 </Button>
@@ -209,6 +222,7 @@ export function BulletPolish({ resume, jd, apiKey, onChange }: { resume: Resume;
             </summary>
             <ul className="space-y-3 px-3 pb-3 sm:px-4">
               {e.bullets.map((b, i) => row({ k: `${e.id}:${i}`, kind: "bullet", text: b, role: e.role, company: e.company, helpers: true, max: LIMITS.bullet, apply: (t) => setBullet(e.id, i, t) }))}
+              {e.bullets.length < LIMITS.bulletsPerRole && row({ k: `${e.id}:new`, kind: "bullet", text: "", role: e.role, company: e.company, helpers: false, max: LIMITS.bullet, label: "new point", apply: (t) => setBullet(e.id, e.bullets.length, t) })}
             </ul>
           </details>
         ))}
@@ -219,6 +233,7 @@ export function BulletPolish({ resume, jd, apiKey, onChange }: { resume: Resume;
             </summary>
             <ul className="space-y-3 px-3 pb-3 sm:px-4">
               {(p.bullets.length ? p.bullets : [""]).map((b, i) => row({ k: `p-${p.id}:${i}`, kind: "project", text: b, role: p.name, company: "", helpers: true, max: LIMITS.bullet, apply: (t) => setProjectLine(p.id, i, t) }))}
+              {p.bullets.length > 0 && p.bullets.length < 5 && row({ k: `p-${p.id}:new`, kind: "project", text: "", role: p.name, company: "", helpers: false, max: LIMITS.bullet, label: "new point", apply: (t) => setProjectLine(p.id, p.bullets.length, t) })}
             </ul>
           </details>
         ))}

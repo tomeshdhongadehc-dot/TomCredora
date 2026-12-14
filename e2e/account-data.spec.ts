@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { goStep } from "./quick-steps";
 
 /**
  * A real person's account, end to end: sign in, enter and edit everything, make a resume for a job, track it, write a
@@ -82,20 +83,27 @@ test.describe("a real person's account", () => {
     await page.getByRole("button", { name: "Import my resume" }).click();
     await page.getByLabel("Or paste the text of your resume").fill(RESUME_TEXT);
     await page.getByRole("button", { name: "Read my resume" }).click();
-    await page.getByRole("button", { name: "Use this as my profile" }).click();
+    await page.getByRole("button", { name: "Use these as my details" }).click();
+    await goStep(page, "Job");
     await page.getByLabel("Job title (optional)").fill("Senior Frontend Engineer");
     await page.getByLabel("Company (optional)").fill("Acme Corp");
     await page.getByLabel("Paste the job description").fill(JD);
+    await goStep(page, "Create");
     await page.getByLabel(/These details are accurate/).check();
     await page.getByRole("button", { name: /Create (my resume|again)/ }).click();
     await expect(page.getByLabel("Your resume", { exact: true })).toBeVisible({ timeout: 20_000 });
+    await goStep(page, "Download");
     await page.getByRole("button", { name: "Write my cover letter" }).click();
     const box = page.getByLabel("Your letter (you can edit it)");
     await expect(box).toHaveValue(/Dear Acme Corp hiring team,/);
     await box.fill((await box.inputValue()).replace("Dear Acme Corp hiring team,", "Dear Priya,"));
     // make it again: the first result is kept as an earlier version
+    await goStep(page, "Job");
     await page.getByLabel("Paste the job description").fill(JD + " ");
+    await goStep(page, "Create");
     await page.getByRole("button", { name: /Create (my resume|again)/ }).click();
+    await expect(page).toHaveURL(/step=check/, { timeout: 20_000 });
+    await goStep(page, "Download");
     await expect(page.getByRole("list", { name: "Earlier versions" })).toBeVisible({ timeout: 20_000 });
 
     // track it
@@ -131,7 +139,9 @@ test.describe("a real person's account", () => {
     await rowB.getByRole("button", { name: "Open this resume" }).click();
     await expect(b.page).toHaveURL(/\/studio$/);
     await b.page.goto("/quick");
+    await goStep(b.page, "Job");
     await expect(b.page.getByLabel("Paste the job description")).toHaveValue(/Senior Frontend Engineer/);
+    await goStep(b.page, "Download");
     await expect(b.page.getByLabel("Your letter (you can edit it)")).toHaveValue(/Dear Priya,/);
     await expect(b.page.getByRole("list", { name: "Earlier versions" }).getByRole("listitem")).toHaveCount(1);
     await expect(b.page.getByLabel("Your resume", { exact: true })).toContainText("Asha Rao");
@@ -152,7 +162,7 @@ test.describe("a real person's account", () => {
     await rowB2.getByLabel("Notes").blur();
     await settle(b.page);
     await rowB2.getByRole("button", { name: "Open this resume" }).click();
-    await b.page.goto("/quick");
+    await b.page.goto("/quick?step=download");
     const boxB = b.page.getByLabel("Your letter (you can edit it)");
     await boxB.fill((await boxB.inputValue()) + "\nP.S. Happy to share a portfolio.");
     await settle(b.page);
@@ -167,7 +177,7 @@ test.describe("a real person's account", () => {
     await expect(rowA.getByLabel("Stage")).toHaveValue("interview");
     await expect(rowA.getByLabel("Notes")).toHaveValue("Interview on Friday 10am");
     await rowA.getByRole("button", { name: "Open this resume" }).click();
-    await page.goto("/quick");
+    await page.goto("/quick?step=download");
     await expect(page.getByLabel("Your letter (you can edit it)")).toHaveValue(/Happy to share a portfolio/);
 
     // wiping this browser is not a disaster: signing in brings it all back

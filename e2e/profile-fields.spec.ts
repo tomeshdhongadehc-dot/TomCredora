@@ -128,9 +128,9 @@ test.describe("About you", () => {
     await page.getByLabel("Leave my middle name off my resume").check();
     await page.getByLabel("Email").fill("asha@example.com");
     await settle(page);
-    await page.goto("/quick");
-    await expect(page.getByLabel("Profile summary")).toContainText("Asha Rao");
-    await expect(page.getByLabel("Profile summary")).not.toContainText("Kumari");
+    await page.goto("/quick?step=profile");
+    await expect(page.getByLabel("Details summary")).toContainText("Asha Rao");
+    await expect(page.getByLabel("Details summary")).not.toContainText("Kumari");
   });
 });
 

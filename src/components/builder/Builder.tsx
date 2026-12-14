@@ -1,15 +1,16 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { cleanResume, validateResume } from "@/lib/clean";
 import { useDraft } from "@/lib/draft";
 import { PAPER_CSS } from "@/lib/paper-css";
 import { SAMPLE_RESUME } from "@/lib/sample";
+import { pendingConfirmations } from "@/lib/review-state";
 import { PRESETS } from "@/lib/templates";
 import { LIMITS } from "@/lib/schema";
 import { ResumePaper } from "../ResumePaper";
+import { Stepper } from "../Stepper";
 import { Button } from "../ui";
 import { JdStep } from "./JdStep";
 import { ProfileStep } from "./ProfileStep";
@@ -19,7 +20,7 @@ const skeleton = () => <div role="status" className="h-64 animate-pulse rounded-
 const ReviewStep = dynamic(() => import("./ReviewStep").then((m) => m.ReviewStep), { loading: skeleton });
 const DesignStep = dynamic(() => import("./DesignStep").then((m) => m.DesignStep), { loading: skeleton });
 
-const STEPS = ["Profile", "Job", "Review", "Design & Export"] as const;
+const STEPS = ["Details", "Job", "Review", "Design & Export"] as const;
 const LAST = STEPS.length - 1;
 /** Each step has its own address (/build?step=job), so the browser's Back and Forward buttons move between steps. */
 const STEP_NAMES = ["profile", "job", "review", "design"] as const;
@@ -115,43 +116,40 @@ export function Builder() {
 
   if (!ready) return <div role="status" className="mx-auto h-96 max-w-6xl animate-pulse rounded-2xl bg-surface-2" aria-label="Loading" />;
 
+  const bulletAt = (roleId: string, position: number) => draft.resume.experience.find((e) => e.id === roleId)?.bullets[position];
+  const toConfirm = pendingConfirmations(draft.review, bulletAt).length;
+  const checked = validateResume(draft.resume);
+  // what each step needs before it earns its tick; the last one is where you finish
+  const finished = [
+    checked.ok || !Object.keys(checked.errors).some((k) => k.startsWith("contact")),
+    draft.jd.trim().length >= 40,
+    maxStep > 2,
+    false,
+  ];
+  const items = STEPS.map((label, i) => ({
+    id: STEP_NAMES[i],
+    label,
+    done: i <= maxStep && finished[i],
+    disabled: i > maxStep,
+    attention: STEP_NAMES[i] === "review" ? toConfirm : 0,
+  }));
+
   return (
     <>
       <style>{PAPER_CSS}</style>
+      {/* keeps a focused box from hiding behind the step bar */}
+      <style>{"html{scroll-padding-top:7rem}@media(min-width:64rem){html{scroll-padding-top:11.5rem}}"}</style>
       {/* Screen UI. Hidden when printing so only the resume is output. */}
       <div className="screen-only mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6">
-        <nav aria-label="Progress" className="sticky top-0 z-10 -mx-4 mb-6 border-b border-line bg-bg/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <Link href="/" className="font-display text-lg">TomCredora</Link>
-            <ol className="flex items-center gap-1 text-sm">
-              {STEPS.map((s, i) => (
-                <li key={s}>
-                  <button
-                    onClick={() => goTo(i)}
-                    aria-current={i === step ? "step" : undefined}
-                    aria-label={`Step ${i + 1}: ${s}`}
-                    disabled={i > maxStep}
-                    className={`rounded-full px-2.5 py-1.5 transition-colors duration-[var(--dur)] sm:px-3 ${i === step ? "bg-accent text-accent-ink" : i <= maxStep ? "text-accent hover:bg-accent-soft" : "text-ink-2"}`}
-                  >
-                    <span className="tabular-nums">{i + 1}</span>
-                    <span className="ml-1.5 hidden md:inline">{s}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-            <span className="flex items-center gap-1">
-              <Link href="/studio" className="hidden rounded-lg px-2 py-1.5 text-xs text-ink-2 hover:bg-surface-2 hover:text-ink sm:block">Workspace</Link>
-              <Button variant="quiet" className="!px-2 text-xs" onClick={() => { reset(); setStep(0); setMaxStep(0); setErrors({}); window.history.replaceState({ step: 0 }, "", urlForStep(0)); }}>Clear</Button>
-            </span>
-          </div>
-        </nav>
+        <Stepper items={items} current={STEP_NAMES[step]} onSelect={(id) => goTo(STEP_NAMES.indexOf(id))} />
 
-        <div className="mb-4 lg:hidden">
-          <div role="tablist" className="grid grid-cols-2 rounded-lg bg-surface-2 p-1 text-sm">
+        <div className="mb-4 mt-3 flex items-center gap-2">
+          <div role="tablist" className="grid flex-1 grid-cols-2 rounded-lg bg-surface-2 p-1 text-sm lg:hidden">
             {["Edit", "Preview"].map((t, i) => (
-              <button key={t} role="tab" aria-selected={mobilePreview === (i === 1)} onClick={() => setMobilePreview(i === 1)} className={`rounded-md py-1.5 transition ${mobilePreview === (i === 1) ? "bg-surface shadow-sm" : "text-ink-2"}`}>{t}</button>
+              <button key={t} role="tab" aria-selected={mobilePreview === (i === 1)} onClick={() => setMobilePreview(i === 1)} className={`min-h-11 rounded-md py-1.5 transition ${mobilePreview === (i === 1) ? "bg-surface shadow-sm" : "text-ink-2"}`}>{t}</button>
             ))}
           </div>
+          <Button variant="quiet" className="ml-auto min-h-11 !px-3 text-xs" onClick={() => { reset(); setStep(0); setMaxStep(0); setErrors({}); window.history.replaceState({ step: 0 }, "", urlForStep(0)); }}>Clear</Button>
         </div>
 
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)]">
@@ -179,7 +177,7 @@ export function Builder() {
           </main>
 
           <aside aria-label="Live preview" className={`${mobilePreview ? "" : "hidden"} lg:block`}>
-            <div className="lg:sticky lg:top-20">
+            <div className="lg:sticky lg:top-[calc(var(--nav-h)+6rem)]">
               <div role="group" aria-label="Preview zoom" className="mb-2 flex justify-end gap-1 text-xs">
                 {[100, 140, 180].map((z) => (
                   <button key={z} onClick={() => setZoom(z)} aria-pressed={zoom === z} className={`rounded-md px-2.5 py-1 tabular-nums transition-colors duration-[var(--dur)] ${zoom === z ? "bg-accent text-accent-ink" : "bg-surface-2 text-ink-2 hover:text-ink"}`}>
@@ -187,7 +185,7 @@ export function Builder() {
                   </button>
                 ))}
               </div>
-              <div tabIndex={0} role="region" aria-label="Resume preview scroll area" className="max-h-[calc(100vh-8.5rem)] overflow-auto rounded-lg pb-4">
+              <div tabIndex={0} role="region" aria-label="Resume preview scroll area" className="max-h-[calc(100vh-var(--nav-h)-9rem)] overflow-auto rounded-lg pb-4">
                 <div style={{ width: `${zoom}%` }} className="transition-[width] duration-[var(--dur)] ease-[var(--ease-out)]">
                   <ResumePaper resume={draft.resume} config={draft.template} />
                 </div>

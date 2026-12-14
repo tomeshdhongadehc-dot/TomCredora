@@ -104,7 +104,7 @@ export default function Page() {
           a required skill is missing, address it directly: show a related skill, a project where you picked something similar up quickly, or a plan to learn it.
         </p>
         <p>
-          This is how TomCredora works. When you paste a job description, it lists the skills the job asks for in two groups: the ones already in your profile, which go first on the resume in the job&apos;s wording, and the ones
+          This is how TomCredora works. When you paste a job description, it lists the skills the job asks for in two groups: the ones already in your details, which go first on the resume in the job&apos;s wording, and the ones
           that are not, which are shown as buttons you tap only if they are true for you. The AI is told to reword what you wrote, never to invent, and every line it adds that is not in your own words is flagged for you to keep or
           revert.
         </p>

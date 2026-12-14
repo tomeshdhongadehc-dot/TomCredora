@@ -41,7 +41,7 @@ function useOffer() {
 
 const COPY = {
   export: { title: "Keep this resume safe", text: "Save it to your account and open it on any phone or laptop. It is free, there is no password, and all it needs is your email." },
-  profile: { title: "Do not lose your profile", text: "It is saved in this browser only. Add your email to keep it safe and use it on any device. Free, no password." },
+  profile: { title: "Do not lose your details", text: "They are saved in this browser only. Add your email to keep them safe and use them on any device. Free, no password." },
   done: { title: "Like it? Save it", text: "Your resumes live in this browser only. Add your email to keep them safe and reach them from any device. Free, no password." },
 } as const;
 

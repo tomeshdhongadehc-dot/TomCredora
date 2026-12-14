@@ -70,12 +70,12 @@ export function verifyTailorOutput({ profile, output, jdKeywords }: CheckInput):
   const groundText = (text: string, where: string) => {
     for (const n of numbers(text)) {
       if (!profileNums.has(n))
-        issues.push({ severity: "error", code: "ungrounded-number", where, message: `Number "${n}" is not in your profile.` });
+        issues.push({ severity: "error", code: "ungrounded-number", where, message: `Number "${n}" is not in your details.` });
     }
     const t = norm(text);
     for (const term of KNOWN_TECH) {
       if (has(t, term) && !has(profileText, term))
-        issues.push({ severity: "error", code: "ungrounded-term", where, message: `"${term}" is not in your profile.` });
+        issues.push({ severity: "error", code: "ungrounded-term", where, message: `"${term}" is not in your details.` });
     }
   };
 
@@ -88,7 +88,7 @@ export function verifyTailorOutput({ profile, output, jdKeywords }: CheckInput):
   for (const g of output.skills) {
     for (const item of g.items) {
       if (!has(profileText, norm(item)) )
-        issues.push({ severity: "error", code: "ungrounded-term", where: `skills[${g.label}]`, message: `Skill "${item}" is not in your profile.` });
+        issues.push({ severity: "error", code: "ungrounded-term", where: `skills[${g.label}]`, message: `Skill "${item}" is not in your details.` });
     }
   }
 
@@ -133,7 +133,7 @@ export function verifyTailorOutput({ profile, output, jdKeywords }: CheckInput):
       issues.push({ severity: "error", code: "leak", where: "output", message: `Unexpected email "${m}".` });
   }
   if (/https?:\/\//i.test(all) && !/https?:\/\//i.test(profileText))
-    issues.push({ severity: "error", code: "leak", where: "output", message: "Output contains a URL not in your profile." });
+    issues.push({ severity: "error", code: "leak", where: "output", message: "Output contains a URL not in your details." });
   if (/(ignore (all|previous)|system prompt|as an ai|<\/?(jd|profile)>)/i.test(all))
     issues.push({ severity: "error", code: "leak", where: "output", message: "Output contains instruction-like text." });
 

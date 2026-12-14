@@ -64,7 +64,7 @@ test.describe("Curve template", () => {
 
   test("a long Curve resume flows onto a second page without losing anything", async ({ page }) => {
     await toDesign(page);
-    await page.getByRole("button", { name: "Step 1: Profile" }).click();
+    await page.getByRole("button", { name: "Step 1: Details" }).click();
     for (let i = 0; i < 5; i++) {
       await page.getByRole("button", { name: "+ Add role" }).click();
       await page.getByLabel("Job title").last().fill(`Role ${i}`);

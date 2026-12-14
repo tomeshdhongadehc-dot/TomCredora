@@ -138,7 +138,7 @@ test.describe("gentle prompts to sign in", () => {
     const offer = page.getByRole("region", { name: "Save your work" });
     await expect(offer).toHaveCount(0);
     await page.getByLabel("Full name").fill("Asha Rao");
-    await expect(offer).toContainText("Do not lose your profile");
+    await expect(offer).toContainText("Do not lose your details");
   });
 
   test("a signed-in person sees none of it", async ({ page }) => {

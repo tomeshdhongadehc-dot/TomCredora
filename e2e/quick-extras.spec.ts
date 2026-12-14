@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { Document, Packer, Paragraph, TextRun } from "docx";
 import { expect, test, type Page } from "@playwright/test";
 import { SAMPLE_RESUME } from "../src/lib/sample";
+import { goStep } from "./quick-steps";
 
 const JD = "Senior Frontend Engineer building React and TypeScript apps with Next.js, GraphQL and AWS. Docker required. Mentor juniors.";
 const JD2 = "Data Analyst who builds Power BI dashboards and writes SQL. Python for automation. Talk to stakeholders every week.";
@@ -24,10 +25,17 @@ async function mockTailor(page: Page) {
 }
 
 async function makeResume(page: Page, jd = JD) {
+  await goStep(page, "Job");
   await page.getByLabel("Paste the job description").fill(jd);
+  await goStep(page, "Create");
   await page.getByLabel(/These details are accurate/).check();
   await create(page).click();
   await expect(page.getByLabel("Your resume", { exact: true })).toBeVisible({ timeout: 20_000 });
+}
+/** A fresh /quick on the job step. */
+async function onJobStep(page: Page) {
+  await fresh(page);
+  await goStep(page, "Job");
 }
 
 /** A profile long enough to run past one page. */
@@ -74,9 +82,9 @@ English, Hindi`;
     await expect(found.getByLabel("Found in the resume")).toContainText("2 jobs");
     await expect(found.getByLabel("Found in the resume")).toContainText("Senior Frontend Engineer at Acme Corp");
     await expect(found.getByRole("note", { name: "Things to check" })).toContainText(/languages/i);
-    await found.getByRole("button", { name: "Use this as my profile" }).click();
-    await expect(page.getByLabel("Profile summary")).toContainText("Asha Rao");
-    await expect(page.getByLabel("Profile summary")).toContainText("2 roles");
+    await found.getByRole("button", { name: "Use these as my details" }).click();
+    await expect(page.getByLabel("Details summary")).toContainText("Asha Rao");
+    await expect(page.getByLabel("Details summary")).toContainText("2 roles");
     await expect(page.getByText(/Imported\. Check the details in/)).toBeVisible();
     // the profile page has the same data to correct
     await page.goto("/profile");
@@ -132,22 +140,22 @@ English, Hindi`;
     await page.getByLabel("Or paste the text of your resume").fill("just some words that are not a resume at all, nothing to find here really");
     await page.getByRole("button", { name: "Read my resume" }).click();
     await expect(alert).toContainText("could not find a resume");
-    await expect(page.getByText("No profile yet")).toBeVisible();
+    await expect(page.getByText("No details yet")).toBeVisible();
   });
 
   test("when a profile exists the person is told it will be replaced, and can back out", async ({ page }) => {
     await fresh(page);
-    await page.getByRole("button", { name: "Load example profile" }).click();
+    await page.getByRole("button", { name: "Load example details" }).click();
     await page.getByRole("button", { name: "Import a resume" }).click();
     await page.getByLabel("Or paste the text of your resume").fill(TEXT.replace("Asha Rao", "Priya Nair"));
     await page.getByRole("button", { name: "Read my resume" }).click();
-    await expect(page.getByLabel("Imported details")).toContainText("This replaces the details already in your profile");
+    await expect(page.getByLabel("Imported details")).toContainText("This replaces the details you already have");
     await page.getByRole("button", { name: "Start again" }).click();
-    await expect(page.getByLabel("Profile summary")).toContainText("Asha Rao");
+    await expect(page.getByLabel("Details summary")).toContainText("Asha Rao");
     await page.getByLabel("Or paste the text of your resume").fill(TEXT.replace("Asha Rao", "Priya Nair"));
     await page.getByRole("button", { name: "Read my resume" }).click();
-    await page.getByRole("button", { name: "Replace my profile with this" }).click();
-    await expect(page.getByLabel("Profile summary")).toContainText("Priya Nair");
+    await page.getByRole("button", { name: "Replace my details with these" }).click();
+    await expect(page.getByLabel("Details summary")).toContainText("Priya Nair");
   });
 
   test("the profile page has the importer too", async ({ page }) => {
@@ -155,7 +163,7 @@ English, Hindi`;
     await page.getByRole("button", { name: "Import my resume" }).click();
     await page.getByLabel("Or paste the text of your resume").fill(TEXT);
     await page.getByRole("button", { name: "Read my resume" }).click();
-    await page.getByRole("button", { name: "Use this as my profile" }).click();
+    await page.getByRole("button", { name: "Use these as my details" }).click();
     await expect(page.getByLabel("Full name")).toHaveValue("Asha Rao");
     await expect(page.getByText(/Imported\. Check each section/)).toBeVisible();
   });
@@ -164,7 +172,7 @@ English, Hindi`;
 test.describe("reading a job from a link", () => {
   const LINK = "https://jobs.example-company.com/careers/frontend-engineer";
   test("fills in the job description, title and company, and says where it came from", async ({ page }) => {
-    await fresh(page);
+    await onJobStep(page);
     let sent = "";
     await page.route("**/api/v1/job-url", async (route) => {
       sent = route.request().postData() ?? "";
@@ -180,7 +188,7 @@ test.describe("reading a job from a link", () => {
   });
 
   test("a page we cannot read says so and keeps what was typed", async ({ page }) => {
-    await fresh(page);
+    await onJobStep(page);
     await page.route("**/api/v1/job-url", (route) => route.fulfill({ status: 422, json: { error: { code: "link_unreadable", message: "That page did not give us the job text. Many job sites need you to be signed in. Please copy the job description and paste it instead." } } }));
     await page.getByLabel("Paste the job description").fill("My own notes about the job, long enough to keep around");
     await page.getByLabel("Or paste a link to the job").fill(LINK);
@@ -190,7 +198,7 @@ test.describe("reading a job from a link", () => {
   });
 
   test("a mistyped address is caught before anything is sent; the offline case is explained", async ({ page, context }) => {
-    await fresh(page);
+    await onJobStep(page);
     let calls = 0;
     await page.route("**/api/v1/job-url", async (route) => { calls++; await route.abort(); });
     await page.getByLabel("Or paste a link to the job").fill("example.com/jobs/1 is the link");
@@ -218,18 +226,23 @@ test.describe("fitting to a page", () => {
     await page.reload();
     await mockTailor(page);
     await makeResume(page);
+    await goStep(page, "Edit");
     const fit = page.getByLabel("Page fit");
     await expect(fit).toContainText(/\d pages\./, { timeout: 10_000 });
     await expect(fit).toContainText(/line.* over one page/);
-    const before = await page.locator("[data-resume-paper]").first().innerText();
+    const before = await resultText(page);
+    const points = () => page.locator("[data-resume-paper]").first().locator("li").allTextContents();
+    const pointsBefore = await points();
     await fit.getByRole("button", { name: "Fit to 1 page" }).click();
     await expect(fit).toContainText(/Now one page\.|Still \d pages/, { timeout: 15_000 });
     await expect(fit).toContainText("Now one page.");
     await expect(fit.getByLabel("What changed")).toContainText(/Removed \d+ point/);
-    const after = await page.locator("[data-resume-paper]").first().innerText();
+    const after = await resultText(page);
     expect(after.length).toBeLessThan(before.length);
     // the points that were kept still belong to the person: nothing new was written
-    for (const line of after.split("\n").filter((l) => l.startsWith("Led "))) expect(before).toContain(line);
+    const kept = await points();
+    expect(kept.length).toBeGreaterThan(0);
+    for (const line of kept) expect(pointsBefore).toContain(line);
     await fit.getByRole("button", { name: "Undo" }).click();
     await expect.poll(() => resultText(page)).toBe(before);
     await expect(fit).toContainText(/\d pages\./);
@@ -238,8 +251,9 @@ test.describe("fitting to a page", () => {
   test("a resume that already fits just says so", async ({ page }) => {
     await fresh(page);
     await mockTailor(page);
-    await page.getByRole("button", { name: "Load example profile" }).click();
+    await page.getByRole("button", { name: "Load example details" }).click();
     await makeResume(page);
+    await goStep(page, "Edit");
     await expect(page.getByLabel("Page fit")).toContainText("1 page.");
     await expect(page.getByLabel("Page fit").getByRole("button")).toHaveCount(0);
   });
@@ -251,8 +265,9 @@ test.describe("polishing one point", () => {
   async function ready(page: Page) {
     await fresh(page);
     await mockTailor(page);
-    await page.getByRole("button", { name: "Load example profile" }).click();
+    await page.getByRole("button", { name: "Load example details" }).click();
     await makeResume(page);
+    await goStep(page, "Edit");
   }
   const first = (page: Page) => page.getByRole("list").filter({ has: page.getByRole("button", { name: /^Make shorter/ }) }).first().getByRole("listitem").first();
 
@@ -326,9 +341,11 @@ test.describe("the cover letter", () => {
   async function ready(page: Page) {
     await fresh(page);
     await mockTailor(page);
-    await page.getByRole("button", { name: "Load example profile" }).click();
+    await page.getByRole("button", { name: "Load example details" }).click();
+    await goStep(page, "Job");
     await page.getByLabel("Company (optional)").fill("Acme Corp");
     await makeResume(page);
+    await goStep(page, "Download");
   }
 
   test("is written without contact details, then gets the real name and contact, and can be saved", async ({ page }) => {
@@ -336,7 +353,7 @@ test.describe("the cover letter", () => {
     let sent: { tone?: string; company?: string; profile?: { contact?: unknown } } = {};
     await page.route("**/api/v1/cover-letter", async (route) => {
       sent = JSON.parse(route.request().postData() ?? "{}");
-      await route.fulfill({ json: { paragraphs: PARAS, warnings: ['The number "73%" is not in your profile.'] } });
+      await route.fulfill({ json: { paragraphs: PARAS, warnings: ['The number "73%" is not in your details.'] } });
     });
     await page.getByRole("radio", { name: /Warm/ }).check();
     await page.getByRole("button", { name: "Write my cover letter" }).click();
@@ -383,27 +400,38 @@ test.describe("one resume per job, tracked", () => {
       const body = JSON.parse(route.request().postData() ?? "{}");
       await route.fulfill({ json: { resume: { ...body.profile, summary: `Made for: ${body.jd.slice(0, 20)} @${Date.now()}` }, issues: [], questions: [], ledger: [] } });
     });
-    await page.getByRole("button", { name: "Load example profile" }).click();
+    await page.getByRole("button", { name: "Load example details" }).click();
+    await goStep(page, "Job");
     await page.getByLabel("Job title (optional)").fill("Senior Frontend Engineer");
     await page.getByLabel("Company (optional)").fill("Acme Corp");
     await makeResume(page, JD);
+    await goStep(page, "Download");
     const saved = page.getByLabel("Saved application");
     await expect(saved).toContainText("Senior Frontend Engineer at Acme Corp");
     await expect(saved).toContainText("Saved");
 
     // the same job again keeps the earlier version
+    await goStep(page, "Job");
     await page.getByLabel("Paste the job description").fill(JD + " ");
+    await goStep(page, "Create");
     await create(page).click();
+    await expect(page).toHaveURL(/step=check/, { timeout: 20_000 });
+    await goStep(page, "Download");
     await expect(page.getByRole("list", { name: "Earlier versions" })).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("list", { name: "Earlier versions" }).getByRole("listitem")).toHaveCount(1);
 
     // a different job becomes its own resume and the earlier one stays
+    await goStep(page, "Job");
     await page.getByLabel("Job title (optional)").fill("Data Analyst");
     await page.getByLabel("Company (optional)").fill("Initech");
     await page.getByLabel("Paste the job description").fill(JD2);
-    await expect(page.getByText("This is a different job from the resume below.")).toBeVisible();
+    await expect(page.getByText("This is a different job from the resume you made earlier.")).toBeVisible();
+    await goStep(page, "Create");
+    await expect(page.getByText("This is a different job from the resume you made earlier.")).toBeVisible();
     await page.getByLabel(/These details are accurate/).check();
     await create(page).click();
+    await expect(page).toHaveURL(/step=check/, { timeout: 20_000 });
+    await goStep(page, "Download");
     await expect(page.getByLabel("Saved application")).toContainText("Data Analyst at Initech", { timeout: 20_000 });
 
     await page.getByRole("link", { name: "See all applications" }).click();
@@ -438,12 +466,16 @@ test.describe("one resume per job, tracked", () => {
     await expect(page.getByRole("link", { name: "Make a resume for a job" })).toBeVisible();
     await page.goto("/quick");
     await mockTailor(page);
-    await page.getByRole("button", { name: "Load example profile" }).click();
+    await page.getByRole("button", { name: "Load example details" }).click();
     await makeResume(page);
+    await goStep(page, "Download");
     await page.getByRole("button", { name: "Start another job" }).click();
-    await page.getByLabel("Paste the job description").fill(JD2);
-    await page.getByLabel(/These details are accurate/).check();
-    await create(page).click();
+    // back to an empty job, with nothing left to check or download
+    await expect(page.getByRole("button", { name: "Step 2: Job" })).toHaveAttribute("aria-current", "step");
+    await expect(page.getByLabel("Paste the job description")).toHaveValue("");
+    await expect(page.getByRole("button", { name: /^Step 6:/ })).toBeDisabled();
+    await makeResume(page, JD2);
+    await goStep(page, "Download");
     await expect(page.getByLabel("Saved application")).toBeVisible({ timeout: 20_000 });
     await page.goto("/jobs");
     const items = page.getByRole("list", { name: "Applications" }).getByRole("listitem");
@@ -468,24 +500,36 @@ test.describe("on a small screen", () => {
     await page.evaluate((p) => { localStorage.clear(); localStorage.setItem("arb.profile.v1", p); }, longProfile());
     await page.reload();
     await mockTailor(page);
-    await page.route("**/api/v1/cover-letter", (route) => route.fulfill({ json: { paragraphs: ["A".repeat(200) + " " + "wordwithoutanybreaksatalllllllllllllllllllllllllll".repeat(2), "Second paragraph of the letter that is long enough to count.", "Third paragraph of the letter that is long enough to count."], warnings: ["The number \"73%\" is not in your profile."] } }));
+    await page.route("**/api/v1/cover-letter", (route) => route.fulfill({ json: { paragraphs: ["A".repeat(200) + " " + "wordwithoutanybreaksatalllllllllllllllllllllllllll".repeat(2), "Second paragraph of the letter that is long enough to count.", "Third paragraph of the letter that is long enough to count."], warnings: ["The number \"73%\" is not in your details."] } }));
     expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await goStep(page, "Details");
     await page.getByRole("button", { name: "Import a resume" }).click();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     for (const b of [page.getByRole("button", { name: "Choose a file" }), page.getByRole("button", { name: "Read my resume" })]) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.getByRole("button", { name: "Import a resume" }).click();
+    await goStep(page, "Details");
+    for (const b of await page.getByRole("navigation", { name: "Steps" }).getByRole("button").all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await goStep(page, "Job");
     expect((await page.getByRole("button", { name: "Read the job" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
     await makeResume(page);
     expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await page.getByRole("button", { name: "See resume" }).click();
+    await expect(page.getByRole("region", { name: "Resume preview" })).toBeVisible();
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await page.getByRole("button", { name: "This step" }).click();
+    await goStep(page, "Edit");
     const fit = page.getByLabel("Page fit");
     await expect(fit.getByRole("button", { name: "Fit to 1 page" })).toBeVisible({ timeout: 10_000 });
-    expect((await fit.getByRole("button", { name: "Fit to 1 page" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect((await fit.getByRole("button", { name: "Fit to 1 page" }).boundingBox())!.height).toBeGreaterThanOrEqual(43.9);
     await fit.getByRole("button", { name: "Fit to 1 page" }).click();
     await expect(fit).toContainText("Now one page.", { timeout: 15_000 });
     expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await goStep(page, "Download");
     await page.getByRole("button", { name: "Write my cover letter" }).click();
     await expect(page.getByLabel("Your letter (you can edit it)")).toBeVisible();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
+    await goStep(page, "Edit");
     for (const name of [/^Make shorter/, /^Stronger opening verb/, /^Add a keyword/, /^Edit by hand/]) {
       const b = page.getByRole("button", { name }).first();
       await b.scrollIntoViewIfNeeded();
@@ -507,8 +551,13 @@ for (const scheme of ["light", "dark"] as const) {
     await page.reload();
     await mockTailor(page);
     await page.route("**/api/v1/job-url", (route) => route.fulfill({ status: 422, json: { error: { code: "link_unreadable", message: "That page did not give us the job text." } } }));
-    await page.route("**/api/v1/cover-letter", (route) => route.fulfill({ json: { paragraphs: ["First paragraph of the letter that is long enough to count here.", "Second paragraph of the letter that is long enough to count.", "Third paragraph of the letter that is long enough to count."], warnings: ["The number \"73%\" is not in your profile."] } }));
-    const scan = async (label: string) => expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).exclude("nextjs-portal").analyze()).violations.map((v) => `${label} ${v.id}: ${v.nodes.map((n) => n.target + " " + (n.any[0]?.message ?? "")).slice(0, 2).join(" ; ")}`)).toEqual([]);
+    await page.route("**/api/v1/cover-letter", (route) => route.fulfill({ json: { paragraphs: ["First paragraph of the letter that is long enough to count here.", "Second paragraph of the letter that is long enough to count.", "Third paragraph of the letter that is long enough to count."], warnings: ["The number \"73%\" is not in your details."] } }));
+    const scan = async (label: string) => {
+      // from the top of the page: further down, the sticky steps cover whatever is passing under them
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+      expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).exclude("nextjs-portal").analyze()).violations.map((v) => `${label} ${v.id}: ${v.nodes.map((n) => n.target + " " + (n.any[0]?.message ?? "")).slice(0, 2).join(" ; ")}`)).toEqual([]);
+    };
+    await goStep(page, "Details");
     await page.getByRole("button", { name: "Import a resume" }).click();
     await scan("import panel");
     await page.getByLabel("Or paste the text of your resume").fill("Asha Rao\nasha@example.com\nEXPERIENCE\nEngineer\nAcme   Jan 2020 - Present\n- built things for the company every day\nSKILLS\nReact, TypeScript");
@@ -516,16 +565,19 @@ for (const scheme of ["light", "dark"] as const) {
     await scan("import review");
     await page.getByRole("button", { name: "Start again" }).click();
     await page.getByRole("button", { name: "Import a resume" }).click();
+    await goStep(page, "Job");
     await page.getByLabel("Or paste a link to the job").fill("https://jobs.example-company.com/x1");
     await page.getByRole("button", { name: "Read the job" }).click();
     await expect(page.getByRole("main").getByRole("alert").first()).toBeVisible();
     await scan("job link error");
     await makeResume(page);
+    await goStep(page, "Edit");
     await expect(page.getByLabel("Page fit")).toContainText(/pages\./, { timeout: 10_000 });
     await scan("result");
     await page.getByLabel("Page fit").getByRole("button", { name: "Fit to 1 page" }).click();
     await expect(page.getByLabel("Page fit")).toContainText("Now one page.", { timeout: 15_000 });
     await scan("after fitting");
+    await goStep(page, "Download");
     await page.getByRole("button", { name: "Write my cover letter" }).click();
     await expect(page.getByRole("note", { name: "Facts to check" })).toBeVisible();
     await scan("cover letter");

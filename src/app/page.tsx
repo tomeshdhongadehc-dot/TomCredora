@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { AccountMenu } from "@/components/account/AccountMenu";
 import { JsonLd } from "@/components/JsonLd";
 import { ShowMore, ShowMoreItem } from "@/components/ShowMore";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ResumePaper } from "@/components/ResumePaper";
+import { SectionRail } from "@/components/shell/SectionRail";
+import { HOME_SECTIONS } from "@/components/shell/sections";
 import { PAPER_CSS } from "@/lib/paper-css";
 import { HOME_META, faqLd, webAppLd, websiteLd } from "@/lib/seo";
 import { SAMPLE_RESUME } from "@/lib/sample";
@@ -36,7 +37,7 @@ const FORMATS = ["PDF", "Word (.docx)", "LaTeX / Overleaf", "HTML + CSS", "Plain
 const FAQ = [
   { q: "Will this get past an ATS?", a: "Every template is a single column of real text with standard headings: no tables, icons, images or text boxes, which are what trip parsers up. No tool can guarantee a result, so the score is shown as a guide and you can preview exactly what a parser reads." },
   { q: "Is it free?", a: "Yes. Everything works in your browser. The AI uses the free Gemini tier, which has a small daily limit, so you can paste your own free key if you tailor a lot." },
-  { q: "Where is my data stored?", a: "Without an account, your data is saved in your own browser only. If you sign in, your profile and resumes are also kept in your account so they follow you to other devices, and you can delete them at any time. Exporting uploads nothing. When you tailor, your experience, skills and the job text go to our server and to the AI (Gemini); your name, email, phone and links never go to the AI." },
+  { q: "Where is my data stored?", a: "Without an account, your data is saved in your own browser only. If you sign in, your details and resumes are also kept in your account so they follow you to other devices, and you can delete them at any time. Exporting uploads nothing. When you tailor, your experience, skills and the job text go to our server and to the AI (Gemini); your name, email, phone and links never go to the AI." },
   { q: "Can I edit what the AI wrote?", a: "Always. You see your resume update live, and every AI-added claim is listed for you to keep or revert." },
 ];
 
@@ -45,38 +46,10 @@ export default function Home() {
     <>
       <style>{PAPER_CSS}</style>
       <JsonLd data={[websiteLd(), webAppLd(), faqLd(FAQ)]} />
+      {/* on large screens both sides keep room for the section bar, so the page stays centred and nothing is covered */}
+      <div className="shell flex flex-1 flex-col lg:px-[4.75rem]">
+      <SectionRail sections={HOME_SECTIONS} />
       <main id="main" className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-        <header className="flex items-center justify-between py-6">
-          <Link href="/" className="font-display text-xl">
-            TomCredora
-          </Link>
-          <nav aria-label="Main" className="flex items-center gap-1 whitespace-nowrap text-sm">
-            <Link href="/profile" prefetch={false} className="hidden rounded-lg px-2 py-2 font-medium text-accent transition hover:bg-accent-soft min-[360px]:inline-block sm:px-3">
-              <span className="hidden sm:inline">My </span>Profile
-            </Link>
-            <Link href="/quick" prefetch={false} className="hidden rounded-lg px-3 py-2 text-ink-2 transition hover:bg-surface-2 hover:text-ink md:block">
-              Quick resume
-            </Link>
-            <a href="#templates" className="hidden rounded-lg px-3 py-2 text-ink-2 transition hover:bg-surface-2 hover:text-ink lg:block">
-              Templates
-            </a>
-            <Link href="/studio" prefetch={false} className="hidden rounded-lg px-3 py-2 text-ink-2 transition hover:bg-surface-2 hover:text-ink md:block">
-              Workspace
-            </Link>
-            <a href="#honesty" className="hidden rounded-lg px-3 py-2 text-ink-2 transition hover:bg-surface-2 hover:text-ink lg:block">
-              Honest AI
-            </a>
-            <a href="#faq" className="hidden rounded-lg px-3 py-2 text-ink-2 transition hover:bg-surface-2 hover:text-ink lg:block">
-              FAQ
-            </a>
-            <AccountMenu className="!px-2 sm:!px-3" />
-            <Link href="/build" prefetch={false} className="ml-1 rounded-lg border border-line bg-surface px-3 py-2 font-medium transition hover:bg-surface-2 sm:ml-2 sm:px-4">
-              <span className="sm:hidden">Build</span>
-              <span className="hidden sm:inline">Open builder</span>
-            </Link>
-          </nav>
-        </header>
-
         {/* ---------- Hero ---------- */}
         <section className="grid items-center gap-12 py-12 sm:py-20 lg:grid-cols-[1.05fr_1fr]">
           <div className="rise">
@@ -92,7 +65,7 @@ export default function Home() {
                 Build my resume
               </Link>
               <Link href="/profile" prefetch={false} className="inline-flex min-h-10 items-center text-sm font-medium text-ink-2 underline-offset-4 hover:text-ink hover:underline">
-                My profile
+                My details
               </Link>
               {/* no idle prefetch: the page carries the whole editor, and the landing page has a JS budget */}
               <Link href="/quick" prefetch={false} className="inline-flex min-h-10 items-center text-sm font-medium text-accent underline-offset-4 hover:underline">
@@ -253,7 +226,7 @@ export default function Home() {
         </section>
 
         {/* ---------- Learn (internal links with descriptive text) ---------- */}
-        <section className="pb-4" aria-labelledby="learn-h">
+        <section id="learn" className="pb-4" aria-labelledby="learn-h">
           <h2 id="learn-h" className="font-display text-3xl sm:text-4xl">
             Learn what recruiters and ATS software look for
           </h2>
@@ -275,6 +248,7 @@ export default function Home() {
 
       </main>
       <SiteFooter wide />
+      </div>
     </>
   );
 }

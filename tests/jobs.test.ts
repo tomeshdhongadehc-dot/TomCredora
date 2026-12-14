@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { emptyDraft, type Draft } from "@/lib/draft-model";
-import { clearJob, countByStatus, deleteJob, listJobs, openJob, updateJob } from "@/lib/jobs";
+import { arrangeJobs, clearJob, countByStatus, daysSince, deleteJob, jobStats, listJobs, openJob, updateJob } from "@/lib/jobs";
 import { SAMPLE_RESUME } from "@/lib/sample";
 import { INDEX_KEY, dataKey, loadDraft, loadWorkspace, saveDraft, saveIndex, type StorageLike } from "@/lib/workspace";
 
@@ -92,5 +92,39 @@ describe("the saved applications", () => {
     expect(d.job).toBeNull();
     expect(d.resume.contact.fullName).toBe(SAMPLE_RESUME.contact.fullName);
     expect(listJobs(s).map((r) => r.id)).not.toContain(a);
+  });
+});
+
+describe("the applications summary, search and order", () => {
+  const rows = () => {
+    const { s } = setup();
+    const r = listJobs(s);
+    return [
+      { ...r[0], job: { ...r[0].job, status: "interview" as const, note: "call Priya on Monday" } },
+      { ...r[1], job: { ...r[1].job, status: "rejected" as const } },
+      { ...r[0], id: "r-3", updatedAt: 1, job: { ...r[0].job, title: "Designer", company: "Zed", status: "saved" as const, createdAt: 5000 } },
+      { ...r[0], id: "r-4", updatedAt: 2, job: { ...r[0].job, title: "Writer", company: "Beta", status: "offer" as const } },
+    ];
+  };
+  it("counts what is going on and the share of sent applications that got a reply", () => {
+    expect(jobStats(rows())).toEqual({ tracked: 4, inProgress: 1, interviews: 1, offers: 1, responseRate: 67 });
+    expect(jobStats([]).responseRate).toBeNull();
+    expect(jobStats(rows().filter((r) => r.job.status === "saved")).responseRate).toBeNull();
+  });
+  it("searches title, company and note, and filters by stage", () => {
+    expect(arrangeJobs(rows(), { query: "priya", stage: "all", sort: "updated" })).toHaveLength(1);
+    expect(arrangeJobs(rows(), { query: "ZED", stage: "all", sort: "updated" })[0].job.title).toBe("Designer");
+    expect(arrangeJobs(rows(), { query: "", stage: "offer", sort: "updated" })).toHaveLength(1);
+    expect(arrangeJobs(rows(), { query: "nothing like this", stage: "all", sort: "updated" })).toEqual([]);
+  });
+  it("orders by recent update, newest saved, company or how far along", () => {
+    const titles = (sort: "updated" | "newest" | "company" | "stage") => arrangeJobs(rows(), { query: "", stage: "all", sort }).map((r) => r.job.company);
+    expect(titles("company")).toEqual(["Acme", "Beta", "Initech", "Zed"]);
+    expect(titles("newest")[0]).toBe("Zed");
+    expect(arrangeJobs(rows(), { query: "", stage: "all", sort: "stage" }).map((r) => r.job.status)).toEqual(["offer", "interview", "saved", "rejected"]);
+  });
+  it("counts whole days, never below zero", () => {
+    expect(daysSince(0, 3 * 86_400_000 + 5)).toBe(3);
+    expect(daysSince(1000, 10)).toBe(0);
   });
 });

@@ -6,9 +6,9 @@ const COLS = [
     title: "Build",
     links: [
       { href: "/quick", label: "Quick resume" },
-      { href: "/profile", label: "My profile" },
+      { href: "/profile", label: "My details" },
       { href: "/studio", label: "Workspace" },
-      { href: "/build", label: "Guided builder" },
+      { href: "/build", label: "Builder" },
     ],
   },
   {
@@ -43,7 +43,7 @@ export function SiteFooter({ wide = false }: { wide?: boolean }) {
             <ul className="mt-2">
               {c.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} prefetch={false} className="inline-flex min-h-8 items-center hover:text-ink hover:underline">
+                  <Link href={l.href} prefetch={false} className="inline-flex min-h-11 min-w-11 items-center sm:min-h-8 hover:text-ink hover:underline">
                     {l.label}
                   </Link>
                 </li>

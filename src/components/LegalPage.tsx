@@ -1,9 +1,8 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { JsonLd } from "./JsonLd";
 import { SiteFooter } from "./SiteFooter";
 import { breadcrumbLd } from "@/lib/seo";
-import { CONTACT_EMAIL, LEGAL_UPDATED, SITE_NAME } from "@/lib/site";
+import { CONTACT_EMAIL, LEGAL_UPDATED } from "@/lib/site";
 
 /** A readable single-column page for legal text: server-rendered, no JavaScript needed. */
 export function LegalPage({ title, intro, path, children }: { title: string; intro: string; path: string; children: ReactNode }) {
@@ -11,19 +10,6 @@ export function LegalPage({ title, intro, path, children }: { title: string; int
     <>
     <JsonLd data={breadcrumbLd([{ name: "Home", path: "/" }, { name: title, path }])} />
     <main id="main" className="mx-auto w-full max-w-3xl px-5 py-8 sm:px-8 sm:py-12">
-      <header className="mb-8 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/" className="font-display text-xl">
-          {SITE_NAME}
-        </Link>
-        <nav aria-label="Policy pages" className="flex gap-1 text-sm">
-          <Link href="/privacy" className="inline-flex min-h-10 items-center rounded-lg px-3 text-ink-2 hover:bg-surface-2 hover:text-ink">
-            Privacy
-          </Link>
-          <Link href="/terms" className="inline-flex min-h-10 items-center rounded-lg px-3 text-ink-2 hover:bg-surface-2 hover:text-ink">
-            Terms
-          </Link>
-        </nav>
-      </header>
       <h1 className="font-display text-4xl leading-tight">{title}</h1>
       <p className="mt-2 text-sm text-ink-2">Last updated {LEGAL_UPDATED}</p>
       <p className="mt-5 text-lg leading-relaxed text-ink-2">{intro}</p>

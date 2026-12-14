@@ -91,3 +91,42 @@ export function clearJob(s: StorageLike, id: string, now = Date.now()): boolean 
   notifyLocalChange();
   return true;
 }
+
+export interface JobStats {
+  tracked: number;
+  /** applied or at the interview stage: still going */
+  inProgress: number;
+  interviews: number;
+  offers: number;
+  /** share of applications sent (anything past "saved") that reached an interview or an offer, 0 to 100; null when none were sent */
+  responseRate: number | null;
+}
+
+export function jobStats(rows: JobRow[]): JobStats {
+  const c = countByStatus(rows);
+  const sent = c.applied + c.interview + c.offer + c.rejected;
+  const reached = c.interview + c.offer;
+  return { tracked: c.all, inProgress: c.applied + c.interview, interviews: c.interview, offers: c.offer, responseRate: sent > 0 ? Math.round((reached / sent) * 100) : null };
+}
+
+export const JOB_SORTS = ["updated", "newest", "company", "stage"] as const;
+export type JobSort = (typeof JOB_SORTS)[number];
+export const SORT_LABEL: Record<JobSort, string> = { updated: "Recently updated", newest: "Newest saved", company: "Company A to Z", stage: "Furthest along first" };
+const STAGE_RANK: Record<JobStatus, number> = { offer: 0, interview: 1, applied: 2, saved: 3, rejected: 4 };
+
+/** Rows matching a search (title, company or note) and a stage, in the chosen order. */
+export function arrangeJobs(rows: JobRow[], opts: { query: string; stage: JobStatus | "all"; sort: JobSort }): JobRow[] {
+  const q = opts.query.trim().toLowerCase();
+  const out = rows.filter((r) => (opts.stage === "all" || r.job.status === opts.stage) && (!q || `${r.job.title} ${r.job.company} ${r.job.note}`.toLowerCase().includes(q)));
+  const by: Record<JobSort, (a: JobRow, b: JobRow) => number> = {
+    updated: (a, b) => b.updatedAt - a.updatedAt,
+    newest: (a, b) => (b.job.createdAt || b.updatedAt) - (a.job.createdAt || a.updatedAt),
+    company: (a, b) => (a.job.company || a.job.title).localeCompare(b.job.company || b.job.title),
+    stage: (a, b) => STAGE_RANK[a.job.status] - STAGE_RANK[b.job.status] || b.updatedAt - a.updatedAt,
+  };
+  return [...out].sort(by[opts.sort]);
+}
+
+const DAY = 86_400_000;
+/** Whole days from a moment to now (never negative). */
+export const daysSince = (t: number, now = Date.now()) => Math.max(0, Math.floor((now - t) / DAY));

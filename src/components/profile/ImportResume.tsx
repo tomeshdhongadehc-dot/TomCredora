@@ -27,7 +27,7 @@ export function ImportResume({ onUse, replacing, onDone }: { onUse: (r: ImportRe
     const f = report.found;
     if (!report.resume.contact.fullName && !report.resume.contact.email && f.roles + f.education + f.skills === 0) {
       setView({ kind: "idle" });
-      return setError("We could not find a resume in that text. Check that it is the text of your resume, or fill your profile in by hand.");
+      return setError("We could not find a resume in that text. Check that it is the text of your resume, or fill your details in by hand.");
     }
     setView({ kind: "review", report, from });
   }
@@ -75,7 +75,7 @@ export function ImportResume({ onUse, replacing, onDone }: { onUse: (r: ImportRe
       <div className="space-y-4" aria-label="Imported details">
         <div role="status">
           <p className="font-medium">Here is what we found{view.from ? ` in ${view.from}` : ""}.</p>
-          <p className="mt-1 text-sm text-ink-2">Check it, then use it. You can fix anything in your profile afterwards.</p>
+          <p className="mt-1 text-sm text-ink-2">Check it, then use it. You can fix anything in your details afterwards.</p>
         </div>
         <dl className="grid grid-cols-1 gap-x-4 gap-y-2 rounded-xl bg-surface-2 p-3 text-sm sm:grid-cols-2">
           {[
@@ -107,7 +107,7 @@ export function ImportResume({ onUse, replacing, onDone }: { onUse: (r: ImportRe
             </ul>
           </div>
         )}
-        {replacing && <p className="text-sm text-ink-2">This replaces the details already in your profile.</p>}
+        {replacing && <p className="text-sm text-ink-2">This replaces the details you already have.</p>}
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button
             className="min-h-11 w-full sm:w-auto"
@@ -118,7 +118,7 @@ export function ImportResume({ onUse, replacing, onDone }: { onUse: (r: ImportRe
               onDone?.();
             }}
           >
-            {replacing ? "Replace my profile with this" : "Use this as my profile"}
+            {replacing ? "Replace my details with these" : "Use these as my details"}
           </Button>
           <Button variant="ghost" className="min-h-11 w-full sm:w-auto" onClick={reset}>Start again</Button>
         </div>
@@ -148,6 +148,8 @@ export function ImportResume({ onUse, replacing, onDone }: { onUse: (r: ImportRe
           ref={fileRef}
           id={`${id}-file`}
           type="file"
+          aria-label="Choose a resume file (PDF, Word or text)"
+          tabIndex={-1}
           accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
           className="sr-only"
           onChange={(e) => {

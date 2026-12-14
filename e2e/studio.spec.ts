@@ -232,11 +232,12 @@ test.describe("layout panes and design tools", () => {
     await loadExample(page);
     await design(page);
     await page.getByRole("tab", { name: "Templates" }).click();
+    await page.getByRole("button", { name: /Show more templates/ }).click();
     await page.getByRole("radio", { name: /^Curve/ }).click();
     await preview(page);
     await expect(paper(page).locator("h1")).toHaveText("ASHA RAO");
     await design(page);
-    await page.getByRole("tab", { name: "Style & layout" }).click();
+    await page.getByRole("tab", { name: "Layout" }).click();
     await page.getByLabel("Heading for Experience").fill("Work History");
     await preview(page);
     expect(await paper(page).locator("h2").allTextContents()).toContain("Work History");
@@ -264,6 +265,8 @@ test.describe("layout panes and design tools", () => {
     await page.getByRole("tab", { name: "Job & AI" }).click();
     await page.getByLabel("Paste the job description").fill("Senior Frontend Engineer building React and TypeScript apps with Next.js and AWS. Docker required.");
     await expect(page.getByText("Keywords we found")).toBeVisible();
+    // the button is right under the box, and the tab names the three steps
+    await expect(page.getByRole("list", { name: "How this works" }).getByRole("listitem")).toHaveCount(3);
     await page.getByRole("button", { name: "Tailor with AI" }).click();
     const confirm = page.getByRole("region", { name: "Bullets to confirm" });
     await expect(confirm).toContainText("AI wrote");
@@ -284,7 +287,7 @@ test.describe("layout panes and design tools", () => {
     expect(total).toBe(1);
     expect(t).toContain("Remote, India");
     expect(t).toContain("Acme Corp");
-    for (const ui of ["Undo", "Guided mode", "Load example", "Basics", "Saved in this browser"]) expect(t).not.toContain(ui);
+    for (const ui of ["Undo", "Builder", "Load example", "Basics", "Saved in this browser"]) expect(t).not.toContain(ui);
   });
 
   test("small screens get a Content / Preview / Design switcher; wide screens show all three panes", async ({ page, isMobile }) => {
@@ -435,7 +438,9 @@ test.describe("shares its data with the guided mode", () => {
     await page.getByLabel("Full name").fill("Shared Person");
     await page.getByLabel("Email").fill("shared@example.com");
     await page.waitForTimeout(700);
-    await page.getByRole("link", { name: "Guided mode" }).click();
+    const phone = await page.getByRole("button", { name: "Open the menu" }).isVisible();
+    if (phone) await page.getByRole("button", { name: "Open the menu" }).click();
+    await page.getByRole("link", { name: "Builder", exact: true }).click();
     await expect(page).toHaveURL(/\/build/);
     await expect(page.getByLabel("Full name")).toHaveValue("Shared Person");
     await page.getByLabel("Location").fill("Chennai, India");
@@ -464,7 +469,7 @@ test.describe("accessibility", () => {
       await page.getByRole("button", { name: /^Role 1|^Senior Frontend Engineer at Acme Corp/ }).first().click().catch(() => undefined);
       await scan("content");
       await design(page);
-      for (const t of ["Templates", "Style & layout", "Job & AI", "Export"]) {
+      for (const t of ["Layout", "Templates", "Style", "Job & AI", "Export"]) {
         await page.getByRole("tab", { name: t }).click();
         await scan(t);
       }

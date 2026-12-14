@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { goStep } from "./quick-steps";
 
 /**
  * Every page, in its main states, at phone, tablet and desktop widths: no sideways scrolling, nothing past the
@@ -12,6 +13,22 @@ async function fresh(page: Page, path: string) {
   await page.goto(path);
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload();
+}
+
+/** /quick with a resume made from the example profile (the AI is mocked). */
+async function quickResult(p: Page) {
+  await fresh(p, "/quick");
+  await p.route("**/api/v1/tailor", async (route) => {
+    const body = JSON.parse(route.request().postData() ?? "{}");
+    await route.fulfill({ json: { resume: body.profile, issues: [], questions: [], ledger: [] } });
+  });
+  await p.getByRole("button", { name: "Load example details" }).click();
+  await goStep(p, "Job");
+  await p.getByLabel("Paste the job description").fill(JD);
+  await goStep(p, "Create");
+  await p.getByLabel(/These details are accurate/).check();
+  await p.getByRole("button", { name: "Create my resume" }).click();
+  await p.getByLabel("Your resume", { exact: true }).waitFor();
 }
 
 const STATES: { name: string; run: (page: Page) => Promise<void> }[] = [
@@ -39,13 +56,19 @@ const STATES: { name: string; run: (page: Page) => Promise<void> }[] = [
         const body = JSON.parse(route.request().postData() ?? "{}");
         await route.fulfill({ json: { resume: body.profile, issues: [], questions: ["Do you have GraphQL experience?"], ledger: [] } });
       });
-      await p.getByRole("button", { name: "Load example profile" }).click();
+      await p.getByRole("button", { name: "Load example details" }).click();
+      await goStep(p, "Job");
       await p.getByLabel("Paste the job description").fill(JD);
+      await goStep(p, "Create");
       await p.getByLabel(/These details are accurate/).check();
       await p.getByRole("button", { name: "Create my resume" }).click();
       await p.getByLabel("Your resume", { exact: true }).waitFor();
     },
   },
+  { name: "quick-job", run: async (p) => { await fresh(p, "/quick"); await p.getByRole("button", { name: "Load example details" }).click(); await goStep(p, "Job"); await p.getByLabel("Paste the job description").fill(JD); } },
+  { name: "quick-create", run: async (p) => { await fresh(p, "/quick"); await p.getByRole("button", { name: "Load example details" }).click(); await goStep(p, "Create"); } },
+  { name: "quick-edit", run: async (p) => { await quickResult(p); await goStep(p, "Edit"); await p.getByRole("heading", { name: "Edit and improve your content" }).waitFor(); await p.getByText("Arrange sections and change the look").click(); } },
+  { name: "quick-download", run: async (p) => { await quickResult(p); await goStep(p, "Download"); await p.getByRole("button", { name: "Download PDF" }).waitFor(); } },
   { name: "profile", run: async (p) => { await fresh(p, "/profile"); await p.getByRole("button", { name: "Load example" }).click(); } },
   {
     name: "landing-templates-open",
