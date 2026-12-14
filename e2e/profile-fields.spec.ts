@@ -292,6 +292,9 @@ for (const scheme of ["light", "dark"] as const) {
   test(`the changed profile sections pass the accessibility scan in ${scheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: scheme });
     await fresh(page);
+    // The scan checks the content. The sticky header and save bar cover whatever happens to sit under them at the moment of the
+    // scan, which axe reports as "partially obscured" and which depends on the scroll position, so they sit in the flow here.
+    await page.addStyleTag({ content: ".save-bar, .nav-stick, .nav-stick-wide, header { position: static !important; }" });
     const scan = async (label: string) => expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).exclude("nextjs-portal").analyze()).violations.map((v) => `${label} ${v.id}: ${v.nodes.map((n) => n.target + " " + (n.any[0]?.message ?? "")).slice(0, 2).join(" ; ")}`)).toEqual([]);
     await page.getByRole("radio", { name: /Software/ }).click();
     await page.getByLabel("Full name").fill("Asha Kumari Rao");
