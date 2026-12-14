@@ -31,9 +31,9 @@ export function sheetCss(config: TemplateConfig): string {
 html{background:#e9e6df;-webkit-text-size-adjust:100%}
 body{margin:0;padding:24px 12px;font-family:${FONTS[config.font].css}}
 .rp-sheet{box-sizing:border-box;width:min(${paper.widthIn.toFixed(4)}in,100%);min-height:${paper.heightIn.toFixed(4)}in;margin:0 auto;padding:${config.marginIn}in;background:#fff;box-shadow:0 1px 2px rgba(27,26,23,.06),0 12px 32px -8px rgba(27,26,23,.18)}
-@page{size:${size};margin:${config.marginIn}in}
+@page{size:${size};margin:0}
 @media screen and (max-width:640px){.rp-head3{grid-template-columns:1fr;grid-template-areas:"name" "left" "right"}.rp-head3>*{text-align:center!important}}
-@media print{html{background:#fff}body{padding:0}.rp-sheet{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{html{background:#fff}body{padding:0}.rp-sheet{width:auto;min-height:0;margin:0;box-shadow:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 `.trim();
 }
 

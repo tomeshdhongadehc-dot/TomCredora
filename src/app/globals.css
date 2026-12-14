@@ -108,6 +108,8 @@ body {
 
 /* ---- Print: output only the resume, at true size ---- */
 .print-only { display: none; }
+/* The printed resume's margins: padding that repeats on every page (the page margin itself is zero, so no browser header or footer). */
+.print-frame { box-sizing: border-box; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 @media print {
   html, body { background: #fff !important; }
   .screen-only { display: none !important; }
