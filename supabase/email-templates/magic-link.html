@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<title>Sign in to TomCredora</title>
+<style>
+  body { margin: 0; padding: 0; width: 100% !important; -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+  table { border-collapse: collapse; }
+  a { color: #1f6f5c; }
+  @media only screen and (max-width: 480px) {
+    .px { padding-left: 20px !important; padding-right: 20px !important; }
+    .h1 { font-size: 24px !important; line-height: 30px !important; }
+    .btn a { display: block !important; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .bg-page { background-color: #121311 !important; }
+    .bg-card { background-color: #1c1d1a !important; border-color: #34362f !important; }
+    .bg-soft { background-color: #1f332c !important; }
+    .bg-btn { background-color: #4fb79b !important; }
+    .t-ink { color: #f2efe8 !important; }
+    .t-muted { color: #b9b5aa !important; }
+    .t-accent, .t-accent a { color: #4fb79b !important; }
+    .t-btn { color: #0d1f1a !important; }
+    .rule { border-top-color: #34362f !important; }
+  }
+</style>
+</head>
+<body class="bg-page" style="margin:0;padding:0;background-color:#f7f4ee;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f7f4ee;font-size:1px;line-height:1px;">Your one-time sign-in link for TomCredora. It works once.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg-page" style="background-color:#f7f4ee;">
+<tr>
+<td align="center" style="padding:32px 12px;">
+  <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:560px;">
+    <tr>
+      <td style="padding:0 4px 16px 4px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td width="36" height="36" align="center" valign="middle" class="bg-btn" style="width:36px;height:36px;background-color:#1f6f5c;border-radius:9px;font-family:Georgia, 'Times New Roman', serif;font-size:20px;line-height:36px;color:#ffffff;font-weight:bold;"><span class="t-btn" style="color:#ffffff;">T</span></td>
+            <td style="padding-left:10px;font-family:Georgia, 'Times New Roman', serif;font-size:22px;line-height:36px;color:#1f6f5c;" class="t-accent">TomCredora</td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td class="bg-card px" style="background-color:#fffdf9;border:1px solid #e2dccf;border-radius:16px;padding:36px 36px 32px 36px;">
+        <h1 class="h1 t-ink" style="margin:0 0 12px 0;font-family:Georgia, 'Times New Roman', serif;font-size:28px;line-height:34px;font-weight:normal;color:#1b1a17;">Sign in to TomCredora</h1>
+        <p class="t-ink" style="margin:0 0 24px 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:24px;color:#1b1a17;">Tap the button to sign in. There is no password to remember.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td class="btn" align="left">
+              <a href="{{ .ConfirmationURL }}" class="bg-btn t-btn" style="display:inline-block;min-width:200px;padding:14px 28px;background-color:#1f6f5c;border-radius:10px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#ffffff;text-align:center;text-decoration:none;">Sign in to TomCredora</a>
+            </td>
+          </tr>
+        </table>
+        <p class="t-muted" style="margin:20px 0 0 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:21px;color:#5d5a52;">This link works once and expires soon. Open it in the same browser where you asked for it.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+          <tr>
+            <td class="bg-soft" style="background-color:#dcefe8;border-radius:10px;padding:14px 16px;">
+              <p class="t-ink" style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:21px;color:#1b1a17;">When you asked for this email you confirmed that you are 18 or older and agreed to our <a href="{{ .SiteURL }}/terms" class="t-accent" style="color:#1f6f5c;">Terms</a>. Our <a href="{{ .SiteURL }}/privacy" class="t-accent" style="color:#1f6f5c;">Privacy</a> page says what we keep: your details and resumes, only if you sign in, and you can delete them any time.</p>
+            </td>
+          </tr>
+        </table>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
+          <tr>
+            <td class="rule" style="border-top:1px solid #e2dccf;padding-top:20px;">
+              <p class="t-muted" style="margin:0 0 8px 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;color:#5d5a52;">Button not working? Copy this address into your browser:</p>
+              <p class="t-accent" style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;word-break:break-all;overflow-wrap:anywhere;color:#1f6f5c;"><a href="{{ .ConfirmationURL }}" class="t-accent" style="color:#1f6f5c;">{{ .ConfirmationURL }}</a></p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+    <tr>
+      <td class="px" style="padding:20px 8px 0 8px;">
+        <p class="t-muted" style="margin:0 0 8px 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;color:#5d5a52;"><strong>Did not ask for this?</strong> You can ignore this email. Nobody can sign in without the link, and nothing changes. We never ask for a password or a code by email.</p>
+        <p class="t-muted" style="margin:0 0 8px 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;color:#5d5a52;">Questions? Just reply to this email.</p>
+        <p class="t-muted" style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;color:#5d5a52;">Sent to {{ .Email }} by TomCredora, the honest ATS resume builder. <a href="{{ .SiteURL }}" class="t-accent" style="color:#1f6f5c;">Open TomCredora</a></p>
+      </td>
+    </tr>
+  </table>
+</td>
+</tr>
+</table>
+</body>
+</html>

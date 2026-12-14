@@ -23,6 +23,7 @@ async function signIn(page: Page, email: string) {
   await page.getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/signin\?next=/);
   await page.getByLabel("Email address").fill(email);
+  await page.getByRole("checkbox", { name: /18 or older/ }).check();
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${from.replace(/\//g, "\/")}$`), { timeout: 20_000 });
   await expect(page.getByRole("button", { name: /Account:/ })).toBeVisible();
@@ -56,6 +57,7 @@ test.describe("signing in", () => {
     await expect(page).toHaveURL(/\/signin\?next=%2Fprofile/);
     await expect(page.getByRole("main")).toContainText("everything stays in this browser only");
     await page.getByLabel("Email address").fill("not-an-email");
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText("does not look like an email");
     await expect(page).toHaveURL(/\/signin/); // still here
@@ -275,6 +277,7 @@ for (const scheme of ["light", "dark"] as const) {
     await expect(page.getByRole("heading", { name: "Sign in to save your work" })).toBeVisible();
     await scan("sign-in page");
     await page.getByLabel("Email address").fill(unique());
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL(/\/profile$/, { timeout: 20_000 });
     await openAccount(page);

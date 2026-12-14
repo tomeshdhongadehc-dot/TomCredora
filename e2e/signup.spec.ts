@@ -7,11 +7,12 @@ const create = (page: Page) => page.getByRole("button", { name: "Create account"
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const alertBox = (page: Page) => page.getByRole("main").getByRole("alert");
 
-async function fresh(page: Page, path = "/signup?next=%2Fprofile") {
+async function fresh(page: Page, path = "/signup?next=%2Fprofile", tick = true) {
   await page.goto(path);
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  if (tick) await page.getByRole("checkbox", { name: /18 or older/ }).check();
 }
 
 test.describe("the create-account page", () => {
@@ -20,7 +21,7 @@ test.describe("the create-account page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Create your free account");
     await expect(page.getByRole("main")).toContainText("Free, no password, no card");
     await expect(page.getByRole("list", { name: "How signing in works" }).getByRole("listitem")).toHaveText([/Enter your email/, /Open the email/, /your account is ready/]);
-    await expect(page.getByRole("main")).toContainText("By creating an account you agree to the");
+    await expect(page.getByRole("main")).toContainText("I am 18 or older");
     await expect(page).toHaveTitle(/Create account/);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
@@ -80,7 +81,7 @@ test.describe("the create-account page", () => {
 
 test.describe("finding the page", () => {
   test("the header offers 'Sign up' next to 'Sign in' on wider screens, and it opens the create-account page", async ({ page, isMobile }) => {
-    await fresh(page, "/ats-resume-templates");
+    await fresh(page, "/ats-resume-templates", false);
     if (isMobile) {
       await expect(page.getByRole("link", { name: "Sign up", exact: true })).toBeHidden(); // phones keep the header short: Sign in leads to the link
     } else {

@@ -7,6 +7,8 @@
  *  - "off":      nothing is configured, so no sign-in UI is shown and the app stays local-only.
  * The Supabase library is only loaded once someone has (or is returning with) a session, so it costs signed-out users nothing.
  */
+import { consentMetadata, type AgeConsent } from "./consent";
+
 export type AuthMode = "off" | "mock" | "supabase";
 
 export function authMode(): AuthMode {
@@ -26,7 +28,8 @@ export interface AuthApi {
   getSession(): Promise<AuthSession | null>;
   /** called when the session appears, changes or goes away */
   onChange(cb: () => void): () => void;
-  signInWithEmail(email: string): Promise<SignInResult>;
+  /** `consent` (the age and terms tick) is stored on the account when it is first created */
+  signInWithEmail(email: string, consent?: AgeConsent): Promise<SignInResult>;
   signInWithGoogle(): Promise<SignInResult>;
   signOut(): Promise<void>;
   /** can this mode offer Google? */
@@ -153,12 +156,12 @@ function supabaseAuth(): AuthApi {
       if (sessionMayExist()) void load(); // start listening (and pick up a returning session) only when one may exist
       return () => void listeners.delete(cb);
     },
-    async signInWithEmail(email) {
+    async signInWithEmail(email, consent) {
       const e = email.trim().toLowerCase();
       if (!EMAIL.test(e)) return { ok: false, error: "Enter a valid email address." };
       let error: SendError | null = null;
       try {
-        ({ error } = await (await load()).auth.signInWithOtp({ email: e, options: { emailRedirectTo: returnUrl() } }));
+        ({ error } = await (await load()).auth.signInWithOtp({ email: e, options: { emailRedirectTo: returnUrl(), ...(consent ? { data: consentMetadata(consent) } : {}) } }));
       } catch (thrown) {
         error = thrown as SendError;
       }

@@ -22,6 +22,7 @@ async function signIn(page: Page, email: string) {
   await page.getByRole("link", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/signin\?next=/);
   await page.getByLabel("Email address").fill(email);
+  await page.getByRole("checkbox", { name: /18 or older/ }).check();
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`${from.replace(/\//g, "\\/")}$`), { timeout: 20_000 });
   await expect(page.getByRole("button", { name: /Account:/ })).toBeVisible();
