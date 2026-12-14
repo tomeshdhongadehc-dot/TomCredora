@@ -24,12 +24,24 @@ export interface AuthSession {
 }
 export type SignInResult = { ok: true; message?: string } | { ok: false; error: string };
 
+/** The kinds of emailed link the confirmation page accepts. */
+export const EMAIL_LINK_TYPES = ["email", "magiclink", "signup"] as const;
+export type EmailLinkType = (typeof EMAIL_LINK_TYPES)[number];
+export const isEmailLinkType = (v: string | null): v is EmailLinkType => !!v && (EMAIL_LINK_TYPES as readonly string[]).includes(v);
+
+export const LINK_EXPIRED = "That sign-in link has expired or was already used. Request a new one and try again.";
+
 export interface AuthApi {
   getSession(): Promise<AuthSession | null>;
   /** called when the session appears, changes or goes away */
   onChange(cb: () => void): () => void;
   /** `consent` (the age and terms tick) is stored on the account when it is first created */
   signInWithEmail(email: string, consent?: AgeConsent): Promise<SignInResult>;
+  /**
+   * Finish an emailed link. The link opens our confirmation page, which calls this only when the person presses the button
+   * (so a mail scanner that merely opens the link cannot use it up). `consent` is stored on the account.
+   */
+  confirmEmailLink(tokenHash: string, type: EmailLinkType, consent: AgeConsent): Promise<SignInResult>;
   signInWithGoogle(): Promise<SignInResult>;
   signOut(): Promise<void>;
   /** can this mode offer Google? */
@@ -87,6 +99,16 @@ function mockAuth(): AuthApi {
       // Test-only (this whole function never runs in production): "+link" addresses behave like a real email-link
       // sign-in that is waiting for the link to be opened, so that state can be tested.
       if (/\+link@/.test(e)) return { ok: true, message: `We sent a sign-in link to ${e}. Open it on this device.` };
+      const name = e.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "user";
+      localStorage.setItem(MOCK_KEY, JSON.stringify({ email: e, token: `mock.${name}.x` }));
+      emit();
+      return { ok: true };
+    },
+    // Test-only: "mock-<address>" is a good link for that address; anything else is an expired one.
+    async confirmEmailLink(tokenHash) {
+      const m = /^mock-(.+)$/.exec(tokenHash);
+      const e = m?.[1].toLowerCase() ?? "";
+      if (!EMAIL.test(e)) return { ok: false, error: LINK_EXPIRED };
       const name = e.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "user";
       localStorage.setItem(MOCK_KEY, JSON.stringify({ email: e, token: `mock.${name}.x` }));
       emit();
@@ -167,6 +189,18 @@ function supabaseAuth(): AuthApi {
       }
       if (error) return { ok: false, error: describeSendError(error) };
       return { ok: true, message: `We sent a sign-in link to ${e}. Open it on this device.` };
+    },
+    async confirmEmailLink(tokenHash, type, consent) {
+      let error: SendError | null = null;
+      try {
+        const c = await load();
+        ({ error } = await c.auth.verifyOtp({ token_hash: tokenHash, type }));
+        if (!error) await c.auth.updateUser({ data: consentMetadata(consent) }).catch(() => undefined); // the account is made either way; the record is a bonus
+      } catch (thrown) {
+        error = thrown as SendError;
+      }
+      if (!error) return { ok: true };
+      return { ok: false, error: !error.status || error.status >= 500 ? describeSendError(error) : LINK_EXPIRED };
     },
     async signInWithGoogle() {
       const { error } = await (await load()).auth.signInWithOAuth({ provider: "google", options: { redirectTo: returnUrl() } });

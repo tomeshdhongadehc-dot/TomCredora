@@ -18,14 +18,16 @@ describe.each(KINDS)("the %s email", (kind) => {
   const { subject, html } = renderAuthEmail(kind);
 
   it("has the link in the button and again as plain text, and shows who it was sent to", () => {
-    expect(html.split("{{ .ConfirmationURL }}").length - 1).toBeGreaterThanOrEqual(3); // button href, fallback href, fallback text
+    // the button and the fallback open our own confirmation page, never Supabase's verify address
+    expect(html.split("{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email").length - 1).toBeGreaterThanOrEqual(3); // button href, fallback href, fallback text
+    expect(html).not.toContain("{{ .ConfirmationURL }}");
     expect(html).toContain("{{ .Email }}");
     expect(html).toContain('href="{{ .SiteURL }}/terms"');
     expect(html).toContain('href="{{ .SiteURL }}/privacy"');
   });
 
-  it("repeats the 18+ confirmation and the safety line", () => {
-    expect(html).toContain("you are 18 or older");
+  it("tells people about the 18+ tick on the next page, and has the safety line", () => {
+    expect(html).toContain("tick the box to confirm that you are 18 or older");
     expect(html).toContain("Did not ask for this?");
     expect(html).toContain("never ask for a password");
   });

@@ -16,7 +16,13 @@ The source is `src/lib/email/auth-emails.ts`; after changing it run `npm run ema
 4. Check **Authentication**, then **URL Configuration**: **Site URL** must be `https://tomcredora.vercel.app` (it feeds the Terms and Privacy links in the email), and the redirect URL `https://tomcredora.vercel.app/signin` must be allowed.
 5. Test: sign in with your own address on the live site and look at the email on a phone and a laptop.
 
-Keep the `{{ .ConfirmationURL }}`, `{{ .Email }}` and `{{ .SiteURL }}` placeholders exactly as they are: Supabase fills them in.
+Keep the `{{ .TokenHash }}`, `{{ .Email }}` and `{{ .SiteURL }}` placeholders exactly as they are: Supabase fills them in.
+
+## The confirmation page
+
+The button does not go straight to Supabase. It opens `https://tomcredora.vercel.app/auth/confirm?token_hash=...&type=email`, a page with a tick box ("I confirm that I am 18 or older and agree to the Terms..."); the "Confirm my email" button stays off until it is ticked, and only then is the one-time link used. This also stops company mail scanners, which open every link in a message, from using the link up before the person clicks.
+
+**Order matters when going live:** deploy the site with `/auth/confirm` first, then paste the new templates. Pasting them first would send people to a page that does not exist yet. Links from emails sent before the change still work (the sign-in page still understands the old Supabase address).
 
 ## What the 18+ confirmation records
 

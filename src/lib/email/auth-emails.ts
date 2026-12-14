@@ -65,7 +65,11 @@ const COPY: Record<AuthEmailKind, Copy> = {
   },
 };
 
-const URL_VAR = "{{ .ConfirmationURL }}";
+/**
+ * The button opens our own confirmation page (not Supabase's verify address). Nothing is used up until the person ticks the box and
+ * presses the button there, so a mail scanner that opens every link cannot burn the one-time link. {{ .TokenHash }} is Supabase's.
+ */
+const URL_VAR = "{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email";
 const EMAIL_VAR = "{{ .Email }}";
 const SITE_VAR = "{{ .SiteURL }}";
 
@@ -134,7 +138,7 @@ export function renderAuthEmail(kind: AuthEmailKind): AuthEmail {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
           <tr>
             <td class="bg-soft" style="background-color:${C.accentSoft};border-radius:10px;padding:14px 16px;">
-              <p class="t-ink" style="margin:0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.ink};">When you asked for this email you confirmed that you are 18 or older and agreed to our <a href="${SITE_VAR}/terms" class="t-accent" style="color:${C.accent};">Terms</a>. Our <a href="${SITE_VAR}/privacy" class="t-accent" style="color:${C.accent};">Privacy</a> page says what we keep: your details and resumes, only if you sign in, and you can delete them any time.</p>
+              <p class="t-ink" style="margin:0;font-family:${SANS};font-size:14px;line-height:21px;color:${C.ink};"><strong>One more step.</strong> After you tap the button, tick the box to confirm that you are 18 or older and agree to our <a href="${SITE_VAR}/terms" class="t-accent" style="color:${C.accent};">Terms</a>. Our <a href="${SITE_VAR}/privacy" class="t-accent" style="color:${C.accent};">Privacy</a> page says what we keep: your details and resumes, only if you sign in, and you can delete them any time.</p>
             </td>
           </tr>
         </table>
