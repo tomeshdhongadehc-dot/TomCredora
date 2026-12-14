@@ -64,7 +64,7 @@ export function ProfileStep({ resume: r, setResume, errors }: Props) {
             <div key={e.id} className="rise space-y-3 rounded-xl border border-line bg-bg/50 p-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-medium text-ink-2">Role {i + 1}</h3>
-                <Button variant="quiet" className="!px-2 !py-1 text-xs" onClick={() => setResume((x) => ({ ...x, experience: x.experience.filter((y) => y.id !== e.id) }))}>
+                <Button variant="quiet" className="min-h-11 !px-2 text-xs" onClick={() => setResume((x) => ({ ...x, experience: x.experience.filter((y) => y.id !== e.id) }))}>
                   Remove
                 </Button>
               </div>
@@ -114,7 +114,7 @@ export function ProfileStep({ resume: r, setResume, errors }: Props) {
                 <Input id={`si-${i}`} value={g.items.join(",")} onChange={(ev) => setResume((x) => ({ ...x, skills: x.skills.map((s, j) => (j === i ? { ...s, items: ev.target.value.split(",") } : s)) }))} placeholder="TypeScript, React, SQL" />
               </Field>
               {r.skills.length > 1 && (
-                <Button variant="quiet" className="!px-2 text-xs" onClick={() => setResume((x) => ({ ...x, skills: x.skills.filter((_, j) => j !== i) }))}>
+                <Button variant="quiet" className="min-h-11 !px-2 text-xs" onClick={() => setResume((x) => ({ ...x, skills: x.skills.filter((_, j) => j !== i) }))}>
                   Remove
                 </Button>
               )}
@@ -146,7 +146,7 @@ export function ProfileStep({ resume: r, setResume, errors }: Props) {
                 <Input id={`ee-${e.id}`} value={e.end} onChange={(ev) => updEdu(e.id, { end: ev.target.value })} maxLength={20} />
               </Field>
               <div className="sm:col-span-2">
-                <Button variant="quiet" className="!px-2 !py-1 text-xs" onClick={() => setResume((x) => ({ ...x, education: x.education.filter((y) => y.id !== e.id) }))}>
+                <Button variant="quiet" className="min-h-11 !px-2 text-xs" onClick={() => setResume((x) => ({ ...x, education: x.education.filter((y) => y.id !== e.id) }))}>
                   Remove
                 </Button>
               </div>
