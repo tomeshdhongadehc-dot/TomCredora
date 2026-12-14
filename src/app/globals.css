@@ -106,6 +106,18 @@ body {
   }
 }
 
+/* The marker swipe behind "Cred" in the logo: tilted a little, with a rough edge, like a highlighter on a printout. */
+:root { --hl-a: #a9dfcb; --hl-b: #c9ecdd; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --hl-a: #1c5a48; --hl-b: #26705a; } }
+.brand-hl {
+  display: inline-block;
+  padding: 0 0.04em;
+  margin: 0 -0.01em 0 -0.03em;
+  transform: rotate(-1.4deg);
+  background: linear-gradient(95deg, var(--hl-a), var(--hl-b));
+  clip-path: polygon(0 14%, 2% 3%, 60% 6%, 98% 0, 100% 12%, 99% 70%, 100% 92%, 95% 100%, 40% 96%, 3% 100%, 0 84%);
+}
+
 /* ---- Print: output only the resume, at true size ---- */
 .print-only { display: none; }
 @media print {
