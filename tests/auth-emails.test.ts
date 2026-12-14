@@ -27,7 +27,11 @@ describe.each(KINDS)("the %s email", (kind) => {
   });
 
   it("tells people about the 18+ tick on the next page, and has the safety line", () => {
-    expect(html).toContain("tick the box to confirm that you are 18 or older");
+    expect(html).toContain("you will see a box to tick");
+    expect(html).toContain("confirms that you are 18 or older");
+    expect(html).toContain("I confirm that I am 18 or older and agree to the Terms.");
+    expect(html).toContain("You tick the real one on our page.");
+    expect(html).not.toMatch(/<input|<form/i); // a real box cannot work in email, so it is only a picture
     expect(html).toContain("Did not ask for this?");
     expect(html).toContain("never ask for a password");
   });
