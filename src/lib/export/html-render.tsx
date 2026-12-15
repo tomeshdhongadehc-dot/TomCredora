@@ -14,7 +14,7 @@ export function renderResumeHtml(resume: Resume, config: TemplateConfig): string
   const host = document.createElement("div");
   const root = createRoot(host);
   try {
-    flushSync(() => root.render(createElement(ResumePaper, { resume, config, mode: "print", showGuide: false })));
+    flushSync(() => root.render(createElement(ResumePaper, { resume, config, mode: "print" })));
     return buildHtmlDocument(host.innerHTML, config, `${resume.contact.fullName} - Resume`);
   } finally {
     root.unmount();

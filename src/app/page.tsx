@@ -97,7 +97,7 @@ export default function Home() {
             <div className="demo-flow mx-auto my-2 h-8 w-px bg-gradient-to-b from-line to-accent" />
             <div className="demo-paper rise relative rounded-2xl border border-line bg-surface p-3 shadow-sm" style={{ animationDelay: "260ms" }}>
               <div className="overflow-hidden rounded-lg border border-line">
-                <ResumePaper resume={SAMPLE_RESUME} config={presetById("classic").config} showGuide={false} decorative />
+                <ResumePaper resume={SAMPLE_RESUME} config={presetById("classic").config} decorative />
               </div>
               <span className="chip-float absolute -right-2 -top-3 rounded-full bg-accent px-3 py-1 text-xs font-medium text-accent-ink shadow" style={{ animationDelay: "0.2s" }}>
                 92% keyword match
@@ -161,7 +161,7 @@ export default function Home() {
                   className="group block rounded-2xl border border-line bg-surface p-2.5 transition duration-[var(--dur)] ease-[var(--ease-out)] hover:-translate-y-1 hover:border-accent hover:shadow-md"
                 >
                   <div className="pointer-events-none aspect-square overflow-hidden rounded-lg border border-line">
-                    <ResumePaper resume={SAMPLE_RESUME} config={p.config} showGuide={false} decorative />
+                    <ResumePaper resume={SAMPLE_RESUME} config={p.config} decorative />
                   </div>
                   <div className="px-1 pb-1 pt-3">
                     <p className="font-display text-lg">{p.name}</p>

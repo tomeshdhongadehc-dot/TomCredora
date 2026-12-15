@@ -16,6 +16,7 @@ import { useGeminiKey, useTailor } from "@/lib/tailor-client";
 import { PRESETS, presetById } from "@/lib/templates";
 import { pendingConfirmations } from "@/lib/review-state";
 import { useProfile } from "@/lib/use-profile";
+import { PageMarks } from "../PageMarks";
 import { ResumePaper } from "../ResumePaper";
 import { Button, Card, Field, Input, Textarea } from "../ui";
 import { SaveNudge } from "../account/SaveNudge";
@@ -539,7 +540,9 @@ export function QuickResume() {
                   </div>
                   <div tabIndex={0} role="region" aria-label="Resume preview" className="rounded-xl bg-surface-2/60 p-3 lg:max-h-[calc(100vh-var(--nav-h)-10.5rem)] lg:overflow-auto">
                     <div className="mx-auto max-w-[40rem]">
-                      <ResumePaper resume={draft.resume} config={draft.template} showGuide={false} />
+                      <PageMarks paper={draft.template.paper} marginIn={draft.template.marginIn}>
+                        <ResumePaper resume={draft.resume} config={draft.template} />
+                      </PageMarks>
                     </div>
                   </div>
                 </div>
@@ -554,7 +557,7 @@ export function QuickResume() {
       {/* Print-only copy (real points, @page margins) so "Download PDF" prints just the resume. */}
       <div className="print-only">
         <style>{`@page { size: ${draft.template.paper === "a4" ? "A4" : "letter"}; margin: ${draft.template.marginIn}in; }`}</style>
-        <ResumePaper resume={printable} config={draft.template} mode="print" showGuide={false} />
+        <ResumePaper resume={printable} config={draft.template} mode="print" />
       </div>
     </>
   );

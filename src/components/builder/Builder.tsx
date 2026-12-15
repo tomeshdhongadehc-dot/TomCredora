@@ -9,6 +9,7 @@ import { SAMPLE_RESUME } from "@/lib/sample";
 import { pendingConfirmations } from "@/lib/review-state";
 import { PRESETS } from "@/lib/templates";
 import { LIMITS } from "@/lib/schema";
+import { PageMarks } from "../PageMarks";
 import { ResumePaper } from "../ResumePaper";
 import { Stepper } from "../Stepper";
 import { Button } from "../ui";
@@ -187,7 +188,9 @@ export function Builder() {
               </div>
               <div tabIndex={0} role="region" aria-label="Resume preview scroll area" className="max-h-[calc(100vh-var(--nav-h)-9rem)] overflow-auto rounded-lg pb-4">
                 <div style={{ width: `${zoom}%` }} className="transition-[width] duration-[var(--dur)] ease-[var(--ease-out)]">
-                  <ResumePaper resume={draft.resume} config={draft.template} />
+                  <PageMarks paper={draft.template.paper} marginIn={draft.template.marginIn}>
+                    <ResumePaper resume={draft.resume} config={draft.template} />
+                  </PageMarks>
                 </div>
               </div>
             </div>
@@ -199,7 +202,7 @@ export function Builder() {
       {step === LAST && (
         <div className="print-only">
           <style>{`@page { size: ${draft.template.paper === "a4" ? "A4" : "letter"}; margin: ${draft.template.marginIn}in; }`}</style>
-          <ResumePaper resume={printable} config={draft.template} mode="print" showGuide={false} />
+          <ResumePaper resume={printable} config={draft.template} mode="print" />
         </div>
       )}
     </>

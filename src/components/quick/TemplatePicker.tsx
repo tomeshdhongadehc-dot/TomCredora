@@ -36,7 +36,7 @@ export function TemplatePicker({ resume, config, onPick }: { resume: Resume; con
               className={`rounded-xl border p-2 text-left transition duration-[var(--dur)] ease-[var(--ease-out)] hover:-translate-y-0.5 ${on ? "border-accent ring-2 ring-accent/30" : "border-line hover:border-ink-2/50"}`}
             >
               <div className="pointer-events-none max-h-56 overflow-hidden rounded-md border border-line">
-                <ResumePaper resume={resume} config={p.config} showGuide={false} decorative />
+                <ResumePaper resume={resume} config={p.config} decorative />
               </div>
               <div className="mt-2 flex items-center justify-between gap-2 px-1">
                 <span className="text-sm font-medium">{p.name}</span>
