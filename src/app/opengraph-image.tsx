@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { LOGO_FULL, LOGO_RADIUS, LOGO_SIZE } from "@/lib/logo";
 import { HOME_TITLE, SITE_NAME } from "@/lib/site";
 
 export const alt = `${SITE_NAME}: ${HOME_TITLE}`;
@@ -11,7 +12,14 @@ export default function OpengraphImage() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#f7f4ee", color: "#1b1b18" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 40, color: "#1f6f5c", fontWeight: 700 }}>
-          <div style={{ width: 20, height: 20, borderRadius: 10, background: "#1f6f5c" }} />
+          <svg width="72" height="72" viewBox={`0 0 ${LOGO_SIZE} ${LOGO_SIZE}`}>
+            <rect width={LOGO_SIZE} height={LOGO_SIZE} rx={LOGO_RADIUS} fill="#1f6f5c" />
+            {LOGO_FULL.lines.map((l) => (
+              <rect key={l.y} x={l.x} y={l.y} width={l.w} height={l.h} rx={l.h / 2} fill="#f7f4ee" opacity={l.o} />
+            ))}
+            <path d={LOGO_FULL.dart} fill="#f7f4ee" stroke="#f7f4ee" strokeWidth={LOGO_FULL.dartStroke} strokeLinejoin="round" />
+            <path d={LOGO_FULL.tick} stroke="#1f6f5c" strokeWidth={LOGO_FULL.tickWidth} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          </svg>
           {SITE_NAME}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>

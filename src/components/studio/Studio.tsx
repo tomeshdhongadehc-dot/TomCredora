@@ -9,6 +9,7 @@ import { PAPER_CSS } from "@/lib/paper-css";
 import { SAMPLE_RESUME } from "@/lib/sample";
 import { hasContent } from "@/lib/draft-model";
 import { PageMarks } from "../PageMarks";
+import { PrintCopy } from "../PrintCopy";
 import { ResumePaper } from "../ResumePaper";
 import { Button } from "../ui";
 import { BrowserOnlyNote } from "../account/SaveNudge";
@@ -160,11 +161,10 @@ export function Studio() {
 
       <ResumesDialog open={resumesOpen} onClose={() => setResumesOpen(false)} api={workspace} />
 
-      {/* Print-only copy (real points, @page margins). Deferred so typing stays smooth. */}
-      <div className="print-only">
-        <style>{`@page { size: ${draft.template.paper === "a4" ? "A4" : "letter"}; margin: ${draft.template.marginIn}in; }`}</style>
+      {/* Print-only copy (real points, zero page margin: no browser header or footer). Deferred so typing stays smooth. */}
+      <PrintCopy config={draft.template}>
         <ResumePaper resume={printable} config={draft.template} mode="print" />
-      </div>
+      </PrintCopy>
     </>
   );
 }

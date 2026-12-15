@@ -61,11 +61,13 @@ describe("exported HTML document", () => {
     expect(d.match(/<\/title>/g)).toHaveLength(1);
   });
 
-  it("applies paper size and margins to @page for every preset", () => {
+  it("sets the paper size and no page margin, and keeps the resume margin as padding that repeats on every page", () => {
     for (const p of PRESETS) {
       const css = sheetCss(p.config);
-      expect(css, p.id).toContain(`@page{size:letter;margin:${p.config.marginIn}in}`);
+      // a page margin of 0 leaves the browser no room to print its own date, title and address
+      expect(css, p.id).toContain("@page{size:letter;margin:0}");
       expect(css).toContain(`padding:${p.config.marginIn}in`);
+      expect(css).toContain("box-decoration-break:clone");
     }
     expect(sheetCss({ ...presetById("classic").config, paper: "a4" })).toContain("size:A4");
   });

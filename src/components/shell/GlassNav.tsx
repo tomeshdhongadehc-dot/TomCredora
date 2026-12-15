@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { SITE_NAME } from "@/lib/site";
+import { Brand } from "../Logo";
 import { AccountMenu } from "../account/AccountMenu";
 import { Icon } from "./Icons";
 import { MENU, type PageLink } from "./pages";
@@ -72,8 +72,8 @@ export function GlassNav() {
           <button ref={button} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Open the menu" className="grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-surface-2 @min-[48rem]:hidden">
             <Icon name="menu" />
           </button>
-          <Link href="/" className="inline-flex min-h-11 items-center px-0.5 font-display text-base min-[360px]:px-1 min-[360px]:text-lg sm:px-2 sm:text-xl">
-            {SITE_NAME}
+          <Link href="/" aria-label="TomCredora" className="inline-flex min-h-11 items-center px-0.5 font-display text-base min-[360px]:px-1 min-[360px]:text-lg sm:px-2 sm:text-xl">
+            <Brand />
           </Link>
           <nav aria-label="Main" className="ml-auto flex items-center gap-0.5 whitespace-nowrap text-sm [&>span>a]:rounded-full">
             {MENU.map((p) => {
