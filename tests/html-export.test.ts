@@ -9,7 +9,7 @@ import { SAMPLE_RESUME as DEMO } from "@/lib/sample";
 import { PRESETS, presetById } from "@/lib/templates";
 
 const markup = (resume = DEMO, id = "classic") =>
-  renderToStaticMarkup(createElement(ResumePaper, { resume, config: presetById(id).config, mode: "print", showGuide: false }));
+  renderToStaticMarkup(createElement(ResumePaper, { resume, config: presetById(id).config, mode: "print" }));
 const doc = (id = "classic", resume = DEMO) => buildHtmlDocument(markup(resume, id), presetById(id).config, `${resume.contact.fullName} - Resume`);
 
 describe("exported HTML document", () => {

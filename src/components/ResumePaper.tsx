@@ -14,7 +14,6 @@ const MUTED = "#555555"; // 7.5:1 on white
 interface PaperProps {
   resume: Resume;
   config?: TemplateConfig;
-  showGuide?: boolean;
   /** "print": absolute units (pt) and no padding: page margins come from @page so every page is padded. */
   mode?: "screen" | "print";
   /** Thumbnails: hidden from assistive tech so only the real preview is announced. */
@@ -26,7 +25,7 @@ interface PaperProps {
  * no tables/icons/images. Everything is sized in container units so it keeps true page
  * proportions at any width (thumbnail, preview, print). The exported HTML reuses this component.
  */
-function ResumePaperImpl({ resume: r, config = DEFAULT_CONFIG, showGuide = true, mode = "screen", decorative = false }: PaperProps) {
+function ResumePaperImpl({ resume: r, config = DEFAULT_CONFIG, mode = "screen", decorative = false }: PaperProps) {
   const print = mode === "print";
   // Thumbnails are pictures of a resume, not part of the page: they must add no headings (a page with 24 <h1>s from 24
   // thumbnails confuses search engines and screen readers). The real preview, print and HTML export keep real headings.
@@ -56,6 +55,7 @@ function ResumePaperImpl({ resume: r, config = DEFAULT_CONFIG, showGuide = true,
   const headingStyle: CSSProperties = {
     marginTop: `${GAP_EM[config.sectionGap]}em`,
     marginBottom: "0.45em",
+    breakAfter: "avoid", // a section heading never ends a page on its own
     fontWeight: config.headingWeight === "regular" ? 400 : 700,
     letterSpacing: config.headingCase === "upper" ? "0.04em" : config.headingCase === "smallcaps" ? "0.03em" : undefined,
     textTransform: config.headingCase === "upper" ? "uppercase" : undefined,
@@ -327,12 +327,6 @@ function ResumePaperImpl({ resume: r, config = DEFAULT_CONFIG, showGuide = true,
         )}
 
         {visibleSections(config).map((id) => sections[id]())}
-
-        {showGuide && !print && (
-          <div aria-hidden data-no-print className="pointer-events-none absolute inset-x-0 border-t border-dashed border-red-400/70" style={{ top: `${pageH}cqw` }}>
-            <span className="absolute -top-[1.6em] right-2 text-[0.7em] text-red-700">page 2</span>
-          </div>
-        )}
       </article>
     </div>
   );

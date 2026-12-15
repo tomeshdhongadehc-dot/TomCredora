@@ -21,7 +21,7 @@ const custom: TemplateConfig = {
   headerAlign: "right",
   sectionGap: "airy",
 };
-const html = (cfg: TemplateConfig) => renderToStaticMarkup(createElement(ResumePaper, { resume: DEMO, config: cfg, mode: "print", showGuide: false }));
+const html = (cfg: TemplateConfig) => renderToStaticMarkup(createElement(ResumePaper, { resume: DEMO, config: cfg, mode: "print" }));
 const docXml = async (cfg: TemplateConfig) => (await JSZip.loadAsync(await renderDocx(DEMO, cfg))).file("word/document.xml")!.async("string");
 
 describe("shared helpers", () => {

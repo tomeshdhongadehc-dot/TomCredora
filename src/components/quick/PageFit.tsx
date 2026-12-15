@@ -112,7 +112,7 @@ export function PageFit({ resume, config, jd, onApply, active = true }: { resume
     <div className="mt-4 rounded-xl border border-line bg-surface-2/50 p-3 sm:p-4" aria-label="Page fit">
       {/* a hidden copy of the real resume, only to measure it */}
       <div ref={box} aria-hidden inert style={{ position: "absolute", left: -10000, top: 0, width: 800, visibility: "hidden", pointerEvents: "none" }}>
-        <ResumePaper resume={view.resume} config={view.config} showGuide={false} decorative />
+        <ResumePaper resume={view.resume} config={view.config} decorative />
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -8,6 +8,7 @@ import { useDraft } from "@/lib/draft";
 import { PAPER_CSS } from "@/lib/paper-css";
 import { SAMPLE_RESUME } from "@/lib/sample";
 import { hasContent } from "@/lib/draft-model";
+import { PageMarks } from "../PageMarks";
 import { PrintCopy } from "../PrintCopy";
 import { ResumePaper } from "../ResumePaper";
 import { Button } from "../ui";
@@ -130,7 +131,9 @@ export function Studio() {
             </div>
             <div className="p-4 sm:p-8">
               <div style={{ width: paperWidth, maxWidth: zoom === 0 ? "52rem" : undefined }} className="mx-auto transition-[width] duration-[var(--dur)] ease-[var(--ease-out)]">
-                <ResumePaper resume={draft.resume} config={draft.template} />
+                <PageMarks paper={draft.template.paper} marginIn={draft.template.marginIn}>
+                  <ResumePaper resume={draft.resume} config={draft.template} />
+                </PageMarks>
               </div>
             </div>
             </div>
@@ -160,7 +163,7 @@ export function Studio() {
 
       {/* Print-only copy (real points, zero page margin: no browser header or footer). Deferred so typing stays smooth. */}
       <PrintCopy config={draft.template}>
-        <ResumePaper resume={printable} config={draft.template} mode="print" showGuide={false} />
+        <ResumePaper resume={printable} config={draft.template} mode="print" />
       </PrintCopy>
     </>
   );

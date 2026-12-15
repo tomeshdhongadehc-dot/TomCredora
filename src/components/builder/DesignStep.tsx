@@ -156,7 +156,7 @@ export function DesignStep({ resume, config, setConfig, parts = ["layout", "temp
                 className={`group rounded-xl border p-2 text-left transition duration-[var(--dur)] ease-[var(--ease-out)] hover:-translate-y-0.5 ${on ? "border-accent ring-2 ring-accent/30" : "border-line hover:border-ink-2/50"}`}
               >
                 <div className="pointer-events-none overflow-hidden rounded-md border border-line">
-                  <ResumePaper resume={preview} config={p.config} showGuide={false} decorative />
+                  <ResumePaper resume={preview} config={p.config} decorative />
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-2 px-1">
                   <span className="text-sm font-medium">{p.name}</span>
@@ -200,7 +200,7 @@ export function DesignStep({ resume, config, setConfig, parts = ["layout", "temp
                 <div key={t.id} className={`rounded-xl border p-2 ${on ? "border-accent ring-2 ring-accent/30" : "border-line"}`}>
                   <button type="button" role="radio" aria-checked={on} aria-label={t.name} onClick={() => setConfig(t.config)} className="block w-full text-left">
                     <div className="pointer-events-none overflow-hidden rounded-md border border-line">
-                      <ResumePaper resume={preview} config={t.config} showGuide={false} decorative />
+                      <ResumePaper resume={preview} config={t.config} decorative />
                     </div>
                   </button>
                   <div className="mt-2 flex items-center gap-1.5">

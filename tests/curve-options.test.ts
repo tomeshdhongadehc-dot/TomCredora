@@ -11,7 +11,7 @@ import { guardConfig, nameIsAccent, parseConfig, presetById, templateConfigSchem
 
 const curve = presetById("curve").config;
 const classic = presetById("classic").config;
-const html = (cfg: TemplateConfig) => renderToStaticMarkup(createElement(ResumePaper, { resume: DEMO, config: cfg, mode: "print", showGuide: false }));
+const html = (cfg: TemplateConfig) => renderToStaticMarkup(createElement(ResumePaper, { resume: DEMO, config: cfg, mode: "print" }));
 const docXml = async (cfg: TemplateConfig) => (await JSZip.loadAsync(await renderDocx(DEMO, cfg))).file("word/document.xml")!.async("string");
 
 describe("the Curve template (single column; coloured lead terms, dash lines, heading-less intro)", () => {

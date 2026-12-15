@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Resume } from "@/lib/schema";
 import { PRESETS, presetById } from "@/lib/templates";
+import { PageMarks } from "../PageMarks";
 import { ResumePaper } from "../ResumePaper";
 
 const KEY = "arb.profile.template";
@@ -48,7 +49,9 @@ export default function ProfilePreview({ resume }: { resume: Resume }) {
       </div>
       <p className="text-xs text-ink-2">This is how your details look in this template. Nothing is sent anywhere. To change the wording, edit the sections above.</p>
       <div className="mx-auto max-w-xl overflow-hidden rounded-lg border border-line bg-white">
-        <ResumePaper resume={resume} config={preset.config} showGuide={false} />
+        <PageMarks paper={preset.config.paper} marginIn={preset.config.marginIn}>
+          <ResumePaper resume={resume} config={preset.config} />
+        </PageMarks>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import { SAMPLE_RESUME } from "@/lib/sample";
 import { pendingConfirmations } from "@/lib/review-state";
 import { PRESETS } from "@/lib/templates";
 import { LIMITS } from "@/lib/schema";
+import { PageMarks } from "../PageMarks";
 import { PrintCopy } from "../PrintCopy";
 import { ResumePaper } from "../ResumePaper";
 import { Stepper } from "../Stepper";
@@ -188,7 +189,9 @@ export function Builder() {
               </div>
               <div tabIndex={0} role="region" aria-label="Resume preview scroll area" className="max-h-[calc(100vh-var(--nav-h)-9rem)] overflow-auto rounded-lg pb-4">
                 <div style={{ width: `${zoom}%` }} className="transition-[width] duration-[var(--dur)] ease-[var(--ease-out)]">
-                  <ResumePaper resume={draft.resume} config={draft.template} />
+                  <PageMarks paper={draft.template.paper} marginIn={draft.template.marginIn}>
+                    <ResumePaper resume={draft.resume} config={draft.template} />
+                  </PageMarks>
                 </div>
               </div>
             </div>
@@ -199,7 +202,7 @@ export function Builder() {
       {/* Print-only copy: real points; the page margin is zero (no browser header or footer) and every page is padded by the frame. */}
       {step === LAST && (
         <PrintCopy config={draft.template}>
-          <ResumePaper resume={printable} config={draft.template} mode="print" showGuide={false} />
+          <ResumePaper resume={printable} config={draft.template} mode="print" />
         </PrintCopy>
       )}
     </>

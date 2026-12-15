@@ -60,7 +60,7 @@ export default function TemplatesPage() {
             <li key={p.id} className="flex flex-col rounded-2xl border border-line bg-surface p-3 [contain-intrinsic-size:auto_520px] [content-visibility:auto]">
               <Link href={`/build?template=${p.id}`} className="pointer-events-auto block" aria-label={`Use the ${p.name} template`}>
                 <div className="pointer-events-none aspect-[4/3] overflow-hidden rounded-lg border border-line">
-                  <ResumePaper resume={SAMPLE_RESUME} config={p.config} showGuide={false} decorative />
+                  <ResumePaper resume={SAMPLE_RESUME} config={p.config} decorative />
                 </div>
               </Link>
               <div className="flex flex-1 flex-col px-1 pb-1 pt-3">
