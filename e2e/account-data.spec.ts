@@ -75,6 +75,8 @@ async function mocks(page: Page) {
 
 test.describe("a real person's account", () => {
   test("everything made on one device is there on another, editable, and edits travel back", async ({ page, browser }) => {
+    // two devices, a sign-in and a full round trip: about 30 s on GitHub's runners, so the default 30 s limit was a coin toss
+    test.setTimeout(90_000);
     const email = unique();
     await mocks(page);
     await fresh(page, "/quick");

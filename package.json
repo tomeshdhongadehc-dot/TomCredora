@@ -20,6 +20,7 @@
     "tex:check": "node scripts/tex-check.mjs",
     "db:check": "node scripts/db-check.mjs",
     "email:build": "node --no-warnings scripts/build-email-templates.mjs",
+    "email:logo": "node --no-warnings scripts/build-email-logo.mjs",
     "logo:favicon": "node --no-warnings scripts/build-favicon.mjs"
   },
   "dependencies": {
