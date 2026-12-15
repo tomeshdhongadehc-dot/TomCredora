@@ -22,6 +22,7 @@ test.describe("profile: save status and preview", () => {
     await page.getByLabel("Full name").fill("Asha Rao");
     await page.getByRole("link", { name: "Sign in", exact: true }).first().click();
     await page.getByLabel("Email address").fill(`save-${Date.now()}@example.com`);
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page).toHaveURL(/\/profile$/, { timeout: 20_000 });
     await expect(page.getByTestId("save-status")).toContainText("Saved to your account", { timeout: 20_000 });

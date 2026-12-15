@@ -87,6 +87,7 @@ const STATES: { name: string; run: (page: Page) => Promise<void> }[] = [
     run: async (p) => {
       await fresh(p, "/signin?next=%2Fprofile");
       await p.getByLabel("Email address").fill("meera+link@example.com");
+      await p.getByRole("checkbox", { name: /18 or older/ }).check();
       await p.getByRole("button", { name: "Sign in", exact: true }).click();
       await p.getByRole("heading", { name: "Check your email" }).waitFor();
     },
@@ -96,6 +97,7 @@ const STATES: { name: string; run: (page: Page) => Promise<void> }[] = [
     run: async (p) => {
       await fresh(p, "/signin?next=%2Fprofile");
       await p.getByLabel("Email address").fill("not-an-email");
+      await p.getByRole("checkbox", { name: /18 or older/ }).check();
       await p.getByRole("button", { name: "Sign in", exact: true }).click();
       await p.getByRole("alert").filter({ hasText: /\S/ }).waitFor();
     },
@@ -106,6 +108,7 @@ const STATES: { name: string; run: (page: Page) => Promise<void> }[] = [
       await fresh(p, "/profile");
       await p.getByRole("link", { name: "Sign in", exact: true }).click();
       await p.getByLabel("Email address").fill("meera@example.com");
+      await p.getByRole("checkbox", { name: /18 or older/ }).check();
       await p.getByRole("button", { name: "Sign in", exact: true }).click();
       await p.getByRole("button", { name: /Account:/ }).click();
       await p.getByRole("dialog").waitFor();

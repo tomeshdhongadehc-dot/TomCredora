@@ -13,6 +13,11 @@ export default function TermsPage() {
       </section>
 
       <section>
+        <h2>Who can use it</h2>
+        <p>TomCredora is for people aged 18 or older. When you create an account or sign in, you confirm that you are 18 or older and that you agree to these Terms. If you are younger, please do not create an account.</p>
+      </section>
+
+      <section>
         <h2>You are responsible for what your resume says</h2>
         <ul>
           <li>Only put true statements on your resume. The AI is told never to invent facts, and the app flags wording that is not in what you wrote, but it can still be wrong.</li>

@@ -18,4 +18,4 @@ export const HOME_TITLE = "Free ATS Resume Builder: Tailor Your Resume to Any Jo
 export const KEYWORDS = ["ATS resume builder", "resume tailored to job description", "ATS-friendly resume templates", "resume keyword optimizer", "free resume builder", "resume AI"];
 
 /** The date the legal pages were last changed. Update it whenever their text changes. */
-export const LEGAL_UPDATED = "12 October 2026";
+export const LEGAL_UPDATED = "14 December 2026";

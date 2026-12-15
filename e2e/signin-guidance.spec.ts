@@ -45,6 +45,7 @@ test.describe("waiting for the emailed link", () => {
   test("a Gmail address gets an 'Open Gmail' button; an unknown provider does not get a guess", async ({ page }) => {
     await fresh(page, "/signin?next=%2Fprofile");
     await email(page).fill("meera+link@gmail.com");
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
     await sendLink(page).click();
     const open = page.getByRole("link", { name: "Open Gmail" });
     await expect(open).toHaveAttribute("href", "https://mail.google.com/");
@@ -54,6 +55,7 @@ test.describe("waiting for the emailed link", () => {
 
     await page.getByRole("button", { name: "Use a different email" }).click();
     await email(page).fill("meera+link@some-small-company.example");
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
     await sendLink(page).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email");
     await expect(page.getByRole("link", { name: /^Open / })).toHaveCount(0);
@@ -62,6 +64,7 @@ test.describe("waiting for the emailed link", () => {
   test("clicking the link in another tab signs this tab in and moves it on by itself", async ({ page, context }) => {
     await fresh(page, "/signin?next=%2Fprofile");
     await email(page).fill("meera+link@example.com");
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
     await sendLink(page).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email");
     // what the emailed link does in the other tab: it stores the session
@@ -76,6 +79,7 @@ test.describe("coming back", () => {
   test("the address used last time is offered as one tap, and a different one can still be typed", async ({ page, context }) => {
     await fresh(page, "/signin?next=%2Fprofile");
     await email(page).fill("meera+link@example.com");
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
     await sendLink(page).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email");
 
@@ -83,6 +87,7 @@ test.describe("coming back", () => {
     await again.goto("/signin?next=%2Fprofile");
     await expect(again.getByText("Welcome back")).toBeVisible();
     await expect(again.getByRole("main")).toContainText("meera+link@example.com");
+    await again.getByRole("checkbox", { name: /18 or older/ }).check();
     await again.getByRole("button", { name: "Send the link to this address" }).click();
     await expect(again.getByRole("heading", { level: 1 })).toHaveText("Check your email");
 
@@ -144,6 +149,7 @@ test.describe("gentle prompts to sign in", () => {
   test("a signed-in person sees none of it", async ({ page }) => {
     await fresh(page, "/signin?next=%2Fstudio");
     await email(page).fill("asha@example.com");
+    await page.getByRole("checkbox", { name: /18 or older/ }).check();
     await sendLink(page).click();
     await expect(page).toHaveURL(/\/studio$/, { timeout: 20_000 });
     await expect(page.getByText("Saved in this browser only.")).toHaveCount(0);

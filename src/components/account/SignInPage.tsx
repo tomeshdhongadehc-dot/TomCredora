@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { authMode, getAuth, mayBeSignedIn } from "@/lib/auth/client";
+import { CONSENT_REQUIRED, MIN_AGE, newConsent } from "@/lib/auth/consent";
 import { DEFAULT_NEXT, NEXT_KEY, safeNext } from "@/lib/auth/next";
 import { startSync } from "@/lib/sync/boot";
 import { useAccount } from "@/lib/sync/use-account";
@@ -63,6 +64,8 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
   const [sentTo, setSentTo] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [adult, setAdult] = useState(false);
+  const [consentError, setConsentError] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [next, setNext] = useState(DEFAULT_NEXT);
   const [hasNext, setHasNext] = useState(false);
@@ -70,6 +73,7 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
   const [last, setLast] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const emailBox = useRef<HTMLInputElement>(null);
+  const adultBox = useRef<HTMLInputElement>(null);
 
   // Where to go afterwards: the address first (?next=), else what we saved before leaving for the emailed link or Google.
   useEffect(() => {
@@ -147,6 +151,14 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
     }
   };
 
+  /** Nothing is sent (no email, no Google) until the person has confirmed their age and agreed to the Terms. */
+  function needsConsent(): boolean {
+    if (adult) return false;
+    setConsentError(true);
+    adultBox.current?.focus();
+    return true;
+  }
+
   async function submit(e?: FormEvent, address?: string) {
     e?.preventDefault();
     if (!auth || busy) return;
@@ -156,10 +168,11 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
       emailBox.current?.focus();
       return;
     }
+    if (needsConsent()) return;
     setError(null);
     setBusy(true);
     remember();
-    const r = await auth.signInWithEmail(value);
+    const r = await auth.signInWithEmail(value, newConsent());
     setBusy(false);
     if (!r.ok) return setError(r.error);
     try {
@@ -178,6 +191,7 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
 
   async function google() {
     if (!auth) return;
+    if (needsConsent()) return;
     setError(null);
     remember();
     const r = await auth.signInWithGoogle();
@@ -349,6 +363,38 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
                     No password to remember. We email you a one-time link.
                   </p>
                 )}
+                <div>
+                  <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl py-2 text-sm leading-relaxed">
+                    <input
+                      ref={adultBox}
+                      type="checkbox"
+                      checked={adult}
+                      onChange={(e) => {
+                        setAdult(e.target.checked);
+                        if (e.target.checked) setConsentError(false);
+                      }}
+                      aria-invalid={consentError ? true : undefined}
+                      aria-describedby={consentError ? `${uid}-consent-err` : undefined}
+                      className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]"
+                    />
+                    <span>
+                      I am {MIN_AGE} or older, and I agree to the{" "}
+                      <Link href="/terms" prefetch={false} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ink">
+                        Terms<span className="sr-only"> (opens in a new tab)</span>
+                      </Link>{" "}
+                      and have read the{" "}
+                      <Link href="/privacy" prefetch={false} target="_blank" rel="noopener" className="underline underline-offset-2 hover:text-ink">
+                        Privacy<span className="sr-only"> (opens in a new tab)</span>
+                      </Link>{" "}
+                      page.
+                    </span>
+                  </label>
+                  {consentError && (
+                    <p id={`${uid}-consent-err`} role="alert" className="mt-1 rounded-lg bg-bad-soft px-3 py-2.5 text-sm text-bad">
+                      {CONSENT_REQUIRED}
+                    </p>
+                  )}
+                </div>
                 <button type="submit" disabled={busy} aria-busy={busy} className={primary}>
                   {busy ? "Sending…" : mode === "mock" ? (up ? "Create account" : "Sign in") : up ? "Create my account" : "Email me a sign-in link"}
                 </button>
@@ -379,15 +425,7 @@ export function SignInPage({ intent = "signin" }: { intent?: "signin" | "signup"
           )}
 
           <p className="mt-6 text-xs leading-relaxed text-ink-2">
-            {up ? "By creating an account you agree to the" : "By continuing you agree to the"}{" "}
-            <Link href="/terms" prefetch={false} className="underline underline-offset-2 hover:text-ink">
-              Terms
-            </Link>{" "}
-            and have read the{" "}
-            <Link href="/privacy" prefetch={false} className="underline underline-offset-2 hover:text-ink">
-              Privacy
-            </Link>{" "}
-            page.
+            TomCredora is for people aged {MIN_AGE} or older. We do not ask for or keep your date of birth.
           </p>
         </div>
       </main>

@@ -3,11 +3,13 @@ import { expect, test, type Page } from "@playwright/test";
 /** The sign-in page (test-only fake sign-in: any address signs in at once; "name+link@..." waits for an emailed link). */
 const unique = () => `u${Math.random().toString(36).slice(2, 8)}@example.com`;
 
-async function open(page: Page, query = "?next=%2Fprofile") {
+/** `tick`: confirm the age box (on by default so each test can focus on its own point; the consent tests turn it off). */
+async function open(page: Page, query = "?next=%2Fprofile", tick = true) {
   await page.goto(`/signin${query}`);
   await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  if (tick) await page.getByRole("checkbox", { name: /18 or older/ }).check();
 }
 const email = (page: Page) => page.getByLabel("Email address");
 /** Our own message (Next also keeps an empty, invisible route announcer with the alert role). */
