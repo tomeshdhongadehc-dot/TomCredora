@@ -9,6 +9,7 @@ import { SAMPLE_RESUME } from "@/lib/sample";
 import { pendingConfirmations } from "@/lib/review-state";
 import { PRESETS } from "@/lib/templates";
 import { LIMITS } from "@/lib/schema";
+import { PrintCopy } from "../PrintCopy";
 import { ResumePaper } from "../ResumePaper";
 import { Stepper } from "../Stepper";
 import { Button } from "../ui";
@@ -195,12 +196,11 @@ export function Builder() {
         </div>
       </div>
 
-      {/* Print-only copy: real points, @page margins so every page is padded. */}
+      {/* Print-only copy: real points; the page margin is zero (no browser header or footer) and every page is padded by the frame. */}
       {step === LAST && (
-        <div className="print-only">
-          <style>{`@page { size: ${draft.template.paper === "a4" ? "A4" : "letter"}; margin: ${draft.template.marginIn}in; }`}</style>
+        <PrintCopy config={draft.template}>
           <ResumePaper resume={printable} config={draft.template} mode="print" showGuide={false} />
-        </div>
+        </PrintCopy>
       )}
     </>
   );

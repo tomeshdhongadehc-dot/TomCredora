@@ -16,6 +16,7 @@ import { useGeminiKey, useTailor } from "@/lib/tailor-client";
 import { PRESETS, presetById } from "@/lib/templates";
 import { pendingConfirmations } from "@/lib/review-state";
 import { useProfile } from "@/lib/use-profile";
+import { PrintCopy } from "../PrintCopy";
 import { ResumePaper } from "../ResumePaper";
 import { Button, Card, Field, Input, Textarea } from "../ui";
 import { SaveNudge } from "../account/SaveNudge";
@@ -551,11 +552,10 @@ export function QuickResume() {
         </main>
       </div>
 
-      {/* Print-only copy (real points, @page margins) so "Download PDF" prints just the resume. */}
-      <div className="print-only">
-        <style>{`@page { size: ${draft.template.paper === "a4" ? "A4" : "letter"}; margin: ${draft.template.marginIn}in; }`}</style>
+      {/* Print-only copy (real points, zero page margin: no browser header or footer) so "Download PDF" prints just the resume. */}
+      <PrintCopy config={draft.template}>
         <ResumePaper resume={printable} config={draft.template} mode="print" showGuide={false} />
-      </div>
+      </PrintCopy>
     </>
   );
 }

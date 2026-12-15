@@ -19,7 +19,8 @@
     "perf": "node scripts/perf.mjs",
     "tex:check": "node scripts/tex-check.mjs",
     "db:check": "node scripts/db-check.mjs",
-    "email:build": "node --no-warnings scripts/build-email-templates.mjs"
+    "email:build": "node --no-warnings scripts/build-email-templates.mjs",
+    "logo:favicon": "node --no-warnings scripts/build-favicon.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.28.0",
