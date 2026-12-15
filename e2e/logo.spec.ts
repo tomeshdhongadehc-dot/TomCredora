@@ -57,6 +57,15 @@ test.describe("the icon files", () => {
     }
   });
 
+  test("the email logo is a 96px PNG served from the site, for the sign-in emails", async ({ request }) => {
+    const r = await request.get("/email-logo.png");
+    expect(r.status()).toBe(200);
+    expect(r.headers()["content-type"]).toContain("image/png");
+    const b = await r.body();
+    expect(png(b)).toEqual({ signature: PNG_SIG, w: 96, h: 96 });
+    expect(b.length).toBeLessThan(20_000); // loads at once, even on a slow phone
+  });
+
   test("the browser-tab icon holds three sizes", async ({ request }) => {
     const r = await request.get("/favicon.ico");
     expect(r.status()).toBe(200);

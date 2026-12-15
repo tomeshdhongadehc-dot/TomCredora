@@ -21,6 +21,7 @@
     .bg-page { background-color: #121311 !important; }
     .bg-card { background-color: #1c1d1a !important; border-color: #34362f !important; }
     .bg-soft { background-color: #1f332c !important; }
+    .box { background-color: #1c1d1a !important; border-color: #b9b5aa !important; }
     .bg-btn { background-color: #4fb79b !important; }
     .t-ink { color: #f2efe8 !important; }
     .t-muted { color: #b9b5aa !important; }
@@ -40,8 +41,8 @@
       <td style="padding:0 4px 16px 4px;">
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
           <tr>
-            <td width="36" height="36" align="center" valign="middle" class="bg-btn" style="width:36px;height:36px;background-color:#1f6f5c;border-radius:9px;font-family:Georgia, 'Times New Roman', serif;font-size:20px;line-height:36px;color:#ffffff;font-weight:bold;"><span class="t-btn" style="color:#ffffff;">T</span></td>
-            <td style="padding-left:10px;font-family:Georgia, 'Times New Roman', serif;font-size:22px;line-height:36px;color:#1f6f5c;" class="t-accent">TomCredora</td>
+            <td width="40" height="40" valign="middle" style="width:40px;height:40px;"><img src="{{ .SiteURL }}/email-logo.png" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border:0;border-radius:10px;"></td>
+            <td style="padding-left:10px;font-family:Georgia, 'Times New Roman', serif;font-size:22px;line-height:40px;color:#1f6f5c;" class="t-accent">TomCredora</td>
           </tr>
         </table>
       </td>
@@ -53,15 +54,26 @@
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
           <tr>
             <td class="btn" align="left">
-              <a href="{{ .ConfirmationURL }}" class="bg-btn t-btn" style="display:inline-block;min-width:200px;padding:14px 28px;background-color:#1f6f5c;border-radius:10px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#ffffff;text-align:center;text-decoration:none;">Sign in to TomCredora</a>
+              <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email" class="bg-btn t-btn" style="display:inline-block;min-width:200px;padding:14px 28px;background-color:#1f6f5c;border-radius:10px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:20px;font-weight:600;color:#ffffff;text-align:center;text-decoration:none;">Sign in to TomCredora</a>
             </td>
           </tr>
         </table>
         <p class="t-muted" style="margin:20px 0 0 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:21px;color:#5d5a52;">This link works once and expires soon. Open it in the same browser where you asked for it.</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
           <tr>
-            <td class="bg-soft" style="background-color:#dcefe8;border-radius:10px;padding:14px 16px;">
-              <p class="t-ink" style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:21px;color:#1b1a17;">When you asked for this email you confirmed that you are 18 or older and agreed to our <a href="{{ .SiteURL }}/terms" class="t-accent" style="color:#1f6f5c;">Terms</a>. Our <a href="{{ .SiteURL }}/privacy" class="t-accent" style="color:#1f6f5c;">Privacy</a> page says what we keep: your details and resumes, only if you sign in, and you can delete them any time.</p>
+            <td class="bg-soft" style="background-color:#dcefe8;border-radius:10px;padding:16px;">
+              <p class="t-ink" style="margin:0 0 4px 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:15px;line-height:22px;color:#1b1a17;"><strong>One more step, on our page</strong></p>
+              <p class="t-ink" style="margin:0 0 12px 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:21px;color:#1b1a17;">When you open the link, you will see a box to tick. Ticking it confirms that you are 18 or older and that you agree to our <a href="{{ .SiteURL }}/terms" class="t-accent" style="color:#1f6f5c;">Terms</a>. The "Confirm my email" button stays off until you do.</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg-card" style="background-color:#fffdf9;border:1px dashed #e2dccf;border-radius:8px;">
+                <tr>
+                  <td width="34" valign="top" style="padding:12px 0 12px 12px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="box" width="20" height="20" style="width:20px;height:20px;border:2px solid #5d5a52;border-radius:5px;font-size:1px;line-height:1px;background-color:#fffdf9;">&nbsp;</td></tr></table>
+                  </td>
+                  <td valign="top" class="t-ink" style="padding:11px 12px 11px 2px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:21px;color:#1b1a17;">I confirm that I am 18 or older and agree to the Terms.</td>
+                </tr>
+              </table>
+              <p class="t-muted" style="margin:8px 0 0 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;color:#5d5a52;">A picture of the box, so you know what to expect. You tick the real one on our page.</p>
+              <p class="t-ink" style="margin:12px 0 0 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:14px;line-height:21px;color:#1b1a17;">Our <a href="{{ .SiteURL }}/privacy" class="t-accent" style="color:#1f6f5c;">Privacy</a> page says what we keep: your details and resumes, only if you sign in, and you can delete them any time.</p>
             </td>
           </tr>
         </table>
@@ -69,7 +81,7 @@
           <tr>
             <td class="rule" style="border-top:1px solid #e2dccf;padding-top:20px;">
               <p class="t-muted" style="margin:0 0 8px 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;color:#5d5a52;">Button not working? Copy this address into your browser:</p>
-              <p class="t-accent" style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;word-break:break-all;overflow-wrap:anywhere;color:#1f6f5c;"><a href="{{ .ConfirmationURL }}" class="t-accent" style="color:#1f6f5c;">{{ .ConfirmationURL }}</a></p>
+              <p class="t-accent" style="margin:0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;word-break:break-all;overflow-wrap:anywhere;color:#1f6f5c;"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email" class="t-accent" style="color:#1f6f5c;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email</a></p>
             </td>
           </tr>
         </table>

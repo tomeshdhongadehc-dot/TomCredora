@@ -19,7 +19,7 @@ const OWN_BAR = ["/quick", "/build"];
 /** the workspace fills the screen: the page never scrolls, its columns do */
 const FULL_HEIGHT = "/studio";
 /** pages about signing in, which do not offer it a second time */
-const SIGN_IN = ["/signin", "/signup"];
+const SIGN_IN = ["/signin", "/signup", "/auth/confirm"];
 
 /**
  * The navigation bar of every page. At the top of a page it sits flat on the background; once the page is scrolled

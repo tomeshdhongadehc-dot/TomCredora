@@ -18,14 +18,20 @@ describe.each(KINDS)("the %s email", (kind) => {
   const { subject, html } = renderAuthEmail(kind);
 
   it("has the link in the button and again as plain text, and shows who it was sent to", () => {
-    expect(html.split("{{ .ConfirmationURL }}").length - 1).toBeGreaterThanOrEqual(3); // button href, fallback href, fallback text
+    // the button and the fallback open our own confirmation page, never Supabase's verify address
+    expect(html.split("{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=email").length - 1).toBeGreaterThanOrEqual(3); // button href, fallback href, fallback text
+    expect(html).not.toContain("{{ .ConfirmationURL }}");
     expect(html).toContain("{{ .Email }}");
     expect(html).toContain('href="{{ .SiteURL }}/terms"');
     expect(html).toContain('href="{{ .SiteURL }}/privacy"');
   });
 
-  it("repeats the 18+ confirmation and the safety line", () => {
-    expect(html).toContain("you are 18 or older");
+  it("tells people about the 18+ tick on the next page, and has the safety line", () => {
+    expect(html).toContain("you will see a box to tick");
+    expect(html).toContain("confirms that you are 18 or older");
+    expect(html).toContain("I confirm that I am 18 or older and agree to the Terms.");
+    expect(html).toContain("You tick the real one on our page.");
+    expect(html).not.toMatch(/<input|<form/i); // a real box cannot work in email, so it is only a picture
     expect(html).toContain("Did not ask for this?");
     expect(html).toContain("never ask for a password");
   });
@@ -35,7 +41,15 @@ describe.each(KINDS)("the %s email", (kind) => {
     expect(html).toContain('<html lang="en"');
     expect(html).toMatch(/<title>[^<]+<\/title>/);
     expect(html).toMatch(/display:none;max-height:0/);
-    for (const bad of ["<script", "<img", "<link", "@import", "url(", "<iframe", "javascript:"]) expect(html).not.toContain(bad);
+    for (const bad of ["<script", "<link", "@import", "url(", "<iframe", "javascript:"]) expect(html).not.toContain(bad);
+    // the one picture is the logo, from the site itself, with its size set and nothing around it that scripts could use
+    const imgs = html.match(/<img[^>]*>/g) ?? [];
+    expect(imgs).toHaveLength(1);
+    expect(imgs[0]).toContain('src="{{ .SiteURL }}/email-logo.png"');
+    expect(imgs[0]).toMatch(/width="40"/);
+    expect(imgs[0]).toMatch(/height="40"/);
+    expect(imgs[0]).toMatch(/alt=""/); // decorative: the name is written next to it, so nothing is lost when images are blocked
+    expect(html).toContain(">TomCredora</td>");
     expect(html).not.toMatch(/\bhttp:\/\//);
     expect(html).toContain("prefers-color-scheme: dark");
   });
